@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OPA · Operaciones Plataforma Aurora</title>
 <meta name="claude:search" content="OPA es la plataforma interna de operaciones de un grupo de empresas: los empleados solicitan préstamos y ven su balance, la gestora valida y aplica pagos, Dirección aprueba y nómina confirma los descuentos. Interfaz blanca con azul corporativo, menú de módulos y modo de demostración por perfil. Similar a un portal de empleados o a un sistema de microcréditos internos.">
@@ -31,7 +32,7 @@ button{cursor:pointer}
 .who{font-size:13px;text-align:right;color:var(--ink)}
 .bell{position:relative;background:var(--soft);border:0;color:var(--blue);width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
 .bell:hover{background:var(--line)}
-.bell i{position:absolute;top:2px;right:0;background:var(--sun);color:#fff;font:600 11px Inter;border-radius:9px;padding:0 5px;font-style:normal}
+.bell i{position:absolute;top:2px;right:0;background:var(--sun);color:#fff;font:600 11px Archivo,system-ui,sans-serif;border-radius:9px;padding:0 5px;font-style:normal}
 .demo{background:var(--soft);border-bottom:1px solid var(--line);padding:8px 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
 .demo b{margin-right:4px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:8px;font-weight:600;padding:6px 14px;min-height:36px}
@@ -124,7 +125,7 @@ textarea{min-height:70px}
 <style>
 .app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 60px)}
 .side{background:var(--card);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
-.side h4{font:600 12px Inter;color:var(--mut);margin:14px 10px 6px}
+.side h4{font:600 12px Archivo,system-ui,sans-serif;color:var(--mut);margin:14px 10px 6px}
 .side button{display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;border-radius:10px;position:relative;padding:9px 14px;min-height:44px;color:var(--ink);font-weight:500}
 .side button svg{flex:none;width:20px;height:20px}
 .side button em{margin-left:auto}
@@ -207,6 +208,24 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 .stgrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.stgrow[data-loan]{cursor:pointer}.stgrow:last-child{border-bottom:0}
 .stgwho{display:flex;flex-direction:column;gap:2px;min-width:0}
 @media (max-width:700px){.stgrow{grid-template-columns:1fr;gap:8px}.stp .st{width:66px}.stp .st span{font-size:10px;letter-spacing:-.1px}}
+
+.homehead{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 0 18px}.homehead h1{margin:0;font:800 clamp(30px,4vw,44px)/1.05 Archivo,sans-serif;font-stretch:118%}
+.hdate{margin:0 0 6px;color:var(--mut);font-size:14px}.hdate::first-letter{text-transform:uppercase}
+.homesec{font:700 15px Archivo,sans-serif;color:var(--mut);margin:26px 0 10px}
+.homekpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.hk{display:flex;flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important;gap:3px;text-align:left!important;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);font:inherit;cursor:pointer}
+.hk small{color:var(--mut);font-size:13px}.hk b{font:800 clamp(22px,2.4vw,28px) Archivo,sans-serif;font-stretch:112%}.hk span{color:var(--mut);font-size:13px}.hk:hover{border-color:var(--blue)}
+.appgrid{display:grid;gap:14px;align-items:stretch;grid-auto-rows:minmax(150px,auto);grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}
+.apptile{position:relative;display:flex;flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important;gap:6px;text-align:left!important;padding:18px;min-height:150px;height:auto;width:auto;border-radius:18px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);font:inherit;cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s}
+.apptile:hover:not(.later){transform:translateY(-2px);border-color:var(--ac);box-shadow:0 10px 24px -14px var(--ac)}
+.apptile:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.appic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--ac);color:#fff;margin-bottom:8px}.appic svg{width:24px;height:24px;stroke:#fff}
+.apptile b{font:700 17px/1.2 Archivo,sans-serif}.appdesc{font-size:13.5px;color:var(--mut);line-height:1.35}
+.apptile.later{cursor:default;background:transparent;border-style:dashed}.apptile.later .appic{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}.apptile.later .appic svg{stroke:var(--ac)}
+.apptile em{position:absolute;top:14px;right:14px;font-style:normal;font-size:11.5px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.notes{padding:6px 18px}.note{display:grid;gap:2px;padding:12px 0;border-bottom:1px solid var(--line)}.note:last-child{border-bottom:0}.note span{color:var(--mut);font-size:14px}.note small{color:var(--mut);font-size:12px}
+@media (prefers-reduced-motion:reduce){.apptile{transition:none}}
+@media (max-width:560px){.appgrid{grid-template-columns:1fr 1fr;gap:10px;grid-auto-rows:auto}.apptile{min-height:0;padding:14px}.appic{width:40px;height:40px;margin-bottom:4px}.apptile b{font-size:15px}.appdesc{font-size:12.5px}.apptile em{top:10px;right:10px;font-size:10.5px}.homekpis{grid-template-columns:1fr 1fr}.hk{padding:12px 14px}}
 .linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:0}
 .memlist{display:grid;gap:6px 14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));max-height:240px;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:12px}
 .f3{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
@@ -503,14 +522,37 @@ async function tabCounts(){const c={};try{
  if(S.role=='nomina'){c.cobro=(await api().batches()).filter(b=>b.status=='enviado_nomina').length}
  if(S.role=='empleado'){const rq=await api().myReqs();c.mi=rq.filter(r=>['presupuesto','aprobada','contraoferta'].includes(r.status)).length+(await api().myLoans()).filter(l=>l.balance_confirmation=='pendiente').length}}catch(e){}return c}
 
-async function viewHome(){const name=S.mode=='demo'?(S.role=='empleado'?emp('e1').full_name.split(' ')[0]:ROLE_LABEL[S.role]):(S.me?.full_name||'').split(' ')[0];
- let sum='';try{if(S.role=='empleado'){const ls=(await api().myLoans()).filter(l=>l.status=='activo');const b=ls.reduce((a,l)=>a+l.balance,0);sum=`<div class="card kpi hero"><small>Balance de préstamos</small><b>${RD(b)}</b><span>${ls.length?ls.length+' préstamo activo':'Sin préstamos activos'}</span></div>`}
- else{const ls=(await api().loans()).filter(l=>l.status=='activo');sum=`<div class="card kpi hero"><small>Cartera activa del fondo</small><b>${RD0(ls.reduce((a,l)=>a+l.balance,0))}</b><span>${ls.length} préstamos activos</span></div>`}}catch(e){}
- const notes=S.notes.slice(0,5).map(n=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(n.title)}</b><div class="mute">${esc(n.body)}</div></div>`).join('')||'<p class="mute">No hay avisos.</p>';
- return `<div class="ph"><div><h1>Hola, ${esc(name)}</h1><p>Este es su espacio en OPA.</p></div></div>
- <div class="two"><div class="stack2">${sum}<div class="card"><h3>Avisos</h3>${notes}</div></div>
- <div class="card"><h3>Módulos</h3>${MODULES.slice(1).map(([k,t,a])=>`<div class="row sb" style="padding:9px 0;border-bottom:1px solid var(--line)"><span>${t}</span>${a?'<button class="btn s" data-v="'+k+'">Abrir</button>':'<span class="pill m">Próximo</span>'}</div>`).join('')}</div></div>`}
-
+const MODINFO={prestamos:['Credit Link','Préstamos a empleados por nómina','#2082B3'],gastos:['Gastos y cajas chicas','Comprobantes, cajas y reembolsos','#F47230'],vacaciones:['Vacaciones y permisos','Solicitudes, ausencias y licencias','#00A888'],volantes:['Volantes de nómina','Su pago de cada quincena','#6C5CE7'],nomina:['Nómina y horas extras','Horas extra, descuentos e incidencias','#13212C'],alimentacion:['Alimentación','Subsidio de almuerzo','#E0A100'],combustible:['Combustible','Solicitudes y comprobantes','#C0392B'],activos:['Equipos y activos','Lo que cada persona tiene asignado','#4A6B82']};
+async function homeData(){const d={};const A=api(),G=gapi();const t=async(k,f)=>{try{d[k]=await f()}catch(e){}};
+ if(S.role=='empleado'){await t('loans',async()=>(await A.myLoans()).filter(l=>l.status=='activo'));await t('reqs',()=>A.myReqs());await t('boxes',()=>G.myBoxes());await t('exps',()=>G.myExpenses())}
+ else if(S.role=='nomina'){await t('batches',()=>A.batches())}
+ else{await t('loans',async()=>(await A.loans()).filter(l=>l.status=='activo'));await t('reqs',()=>A.reqs());await t('batches',()=>A.batches());
+  if(S.role=='direccion'){await t('pend',()=>G.pending());await t('boxes',()=>G.boxes());await t('freq',()=>G.fundReqs())}}
+ return d}
+async function viewHome(){const d=await homeData();const R0=RD0;
+ const nm=(S.mode=='demo'?(S.role=='empleado'?emp('e1').full_name:''):(S.me?.full_name||''))||'';const first=nm?nm.split(' ')[0].toLowerCase().replace(/^./,c=>c.toUpperCase()):'';
+ const hoy=new Date().toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long'});
+ const st={};const kp=[];
+ if(S.role=='empleado'){const b=(d.loans||[]).reduce((a,l)=>a+l.balance,0),of=(d.reqs||[]).filter(r=>['presupuesto','aprobada','contraoferta'].includes(r.status)).length;
+  st.prestamos=d.loans?.length?`Balance ${R0(b)}`:(of?`${of} oferta por responder`:'Solicitar un préstamo');
+  const bx=d.boxes||[];st.gastos=bx.length?`${bx[0].name}: ${R0(bx[0].cash)}`:`${(d.exps||[]).filter(e=>e.status=='registrado').length} gastos sin enviar`;
+  kp.push(['Balance de préstamos',RD(b),d.loans?.length?`${d.loans.length} préstamo activo`:'Sin préstamos activos','prestamos'],...(bx.length?[['Efectivo en su caja',R0(bx[0].cash),bx[0].name,'gastos']]:[]),...(of?[['Por responder',String(of),'Oferta o presupuesto de préstamo','prestamos']]:[]))}
+ else if(S.role=='nomina'){const pb=(d.batches||[]).filter(b=>b.status=='enviado_nomina');st.prestamos=pb.length?`${pb.length} cobro por descontar`:'Sin cobros pendientes';
+  kp.push(['Cobros por descontar',String(pb.length),pb.length?`${R0(pb.reduce((a,b)=>a+ +b.total_due,0))} en cuotas`:'Todo al día','prestamos'])}
+ else{const cap=(d.loans||[]).reduce((a,l)=>a+l.balance,0),dec=(d.reqs||[]).filter(r=>['solicitada','en_revision'].includes(r.status)).length,tr=(d.batches||[]).filter(b=>b.status=='transferido').length;
+  st.prestamos=`${R0(cap)} en ${(d.loans||[]).length} préstamos`;
+  kp.push(['Cartera Credit Link',R0(cap),`${(d.loans||[]).length} préstamos activos`,'prestamos'],[S.role=='direccion'?'Solicitudes por decidir':'Solicitudes por validar',String(S.role=='direccion'?dec:(d.reqs||[]).filter(r=>r.status=='solicitada').length),'Credit Link','prestamos']);
+  if(tr)kp.push(['Transferencias por validar',String(tr),'Cobro de nómina','prestamos']);
+  if(S.role=='direccion'){const p=d.pend||[],bx=(d.boxes||[]).filter(b=>b.active),fr=(d.freq||[]).filter(r=>r.status=='solicitada').length;
+   st.gastos=p.length?`${p.length} gastos por aprobar`:`${bx.length} cajas activas`;
+   kp.push(['Gastos por aprobar',R0(p.reduce((a,e)=>a+ +e.amount,0)),`${p.length} comprobantes${fr?` · ${fr} pedidos de fondos`:''}`,'gastos'],['Efectivo en cajas chicas',R0(bx.reduce((a,b)=>a+b.cash,0)),`${bx.length} cajas activas`,'gastos'])}}
+ const tiles=MODULES.slice(1).map(([k,t,a])=>{const [name,desc,col]=MODINFO[k]||[t,'','#4A6B82'];
+  return `<button class="apptile ${a?'':'later'}" ${a?`data-v="${k}"`:'disabled'} style="--ac:${col}"><span class="appic">${icon(k)}</span><b>${esc(name)}</b><span class="appdesc">${esc(a?(st[k]||desc):desc)}</span>${a?'':'<em>Próximo</em>'}</button>`}).join('');
+ const notes=S.notes.slice(0,5).map(n=>`<div class="note"><b>${esc(n.title)}</b><span>${esc(n.body)}</span><small>${fd(n.created_at)}</small></div>`).join('')||'<p class="mute" style="margin:0">No hay avisos nuevos.</p>';
+ return `<div class="homehead"><div><p class="hdate">${esc(hoy)}</p><h1>${first?`Hola, ${esc(first)}`:'Bienvenido a OPA'}</h1><p class="mute" style="margin:4px 0 0">${S.role=='direccion'?'Así está el grupo hoy.':S.role=='empleado'?'Elija lo que necesita hacer.':'Su trabajo pendiente en OPA.'}</p></div></div>
+ ${kp.length?`<div class="homekpis">${kp.map(([a,b,c,v])=>`<button class="hk" data-v="${v}"><small>${esc(a)}</small><b>${esc(b)}</b><span>${esc(c)}</span></button>`).join('')}</div>`:''}
+ <h2 class="homesec">Aplicaciones</h2><div class="appgrid">${tiles}</div>
+ <h2 class="homesec">Avisos</h2><div class="card notes">${notes}</div>`}
 const schedTable=(rows,showPaid=true)=>`<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Vence</th><th>Tipo</th><th class="n">Interés</th><th class="n">Capital</th><th class="n">Cuota</th><th class="n">Saldo después</th>${showPaid?'<th>Estado</th>':''}</tr></thead><tbody>${rows.map(s=>`<tr><td>${s.n}</td><td>${fd(s.due_date)}</td><td>${s.kind=='redito'?'Solo rédito':'Amortización'}</td><td class="n">${RD(s.interest)}</td><td class="n">${RD(s.principal)}</td><td class="n"><b>${RD(s.installment)}</b></td><td class="n">${RD(+s.opening_balance-+s.principal)}</td>${showPaid?`<td>${pill(s.status||'pendiente')}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
 const totals=rows=>({int:r2(rows.reduce((a,s)=>a+ +s.interest,0)),tot:r2(rows.reduce((a,s)=>a+ +s.installment,0)),max:Math.max(0,...rows.map(s=>+s.installment))});
 
@@ -1176,7 +1218,7 @@ const afterRender=new MutationObserver(()=>{if(document.querySelector('[data-cha
 afterRender.observe($('main'),{childList:true,subtree:true});
 
 // ---------- Entrada ----------
-async function enter(){$('login').hidden=true;$('top').hidden=false;$('app').hidden=false;$('demobar').hidden=S.mode!='demo';S.settings=await api().settings();S.view='prestamos';if(location.hash=='#solicitar'&&S.role=='empleado')S.tab='solicitar';await render()}
+async function enter(){$('login').hidden=true;$('top').hidden=false;$('app').hidden=false;$('demobar').hidden=S.mode!='demo';S.settings=await api().settings();S.view='inicio';if(location.hash=='#solicitar'&&S.role=='empleado'){S.view='prestamos';S.tab='solicitar'}await render()}
 if(PROD)$('ldemo').hidden=true;
 $('ldemo').onclick=()=>{D=demoDB();S.mode='demo';S.role='empleado';enter()};
 function lmsg(t,e){$('lmsg').innerHTML=`<div class="msg ${e?'e':''}">${esc(t)}</div>`}
