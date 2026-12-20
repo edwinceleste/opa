@@ -207,6 +207,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 .stgrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.stgrow[data-loan]{cursor:pointer}.stgrow:last-child{border-bottom:0}
 .stgwho{display:flex;flex-direction:column;gap:2px;min-width:0}
 @media (max-width:700px){.stgrow{grid-template-columns:1fr;gap:8px}.stp .st{width:66px}.stp .st span{font-size:10px;letter-spacing:-.1px}}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:0}
 .memlist{display:grid;gap:6px 14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));max-height:240px;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:12px}
 .f3{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
 .msg.ok{background:#e3f6ee;color:#0b5a3c}
@@ -482,7 +483,7 @@ const TABS={empleado:[['mi','Mi préstamo'],['solicitar','Solicitar'],['historia
 async function render(){
  $('side').innerHTML=navFor();
  document.querySelectorAll('#demobar .chip').forEach(c=>c.classList.toggle('on',c.dataset.role==S.role));
- $('who').innerHTML=S.mode=='demo'?`${esc(ROLE_LABEL[S.role])}<br><span style="color:#a7b3bd">Demostración</span>`:`${esc(S.me?.full_name||S.email)}<br><span style="color:#a7b3bd">${esc(ROLE_LABEL[S.role])}</span>`;
+ $('who').innerHTML=S.mode=='demo'?`${esc(ROLE_LABEL[S.role])}<br><span style="color:#a7b3bd">Demostración</span>`:`${esc(S.me?.full_name||S.email)}<br><span style="color:#a7b3bd">${esc(ROLE_LABEL[S.role])} · <button class="linkbtn" data-act="logout">Salir</button></span>`;
  try{S.notes=await api().notes();}catch(e){S.notes=[]}
  const unread=S.notes.filter(n=>!n.read_at).length;$('nbadge').hidden=!unread;$('nbadge').textContent=unread;
  const m=$('main');
@@ -1118,6 +1119,7 @@ document.addEventListener('click',async e=>{if(e.target.classList?.contains('mod
  if(t.dataset.loan)return loanModal(t.dataset.loan);
  if(t.id=='bell'){modal(`<div class="row sb"><h3>Avisos</h3><button class="btn g s" data-close>Cerrar</button></div>${S.notes.map(n=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(n.title)}</b><div class="mute">${esc(n.body)} · ${fd(n.created_at)}</div></div>`).join('')||'<p class="mute">Sin avisos.</p>'}`);return}
  const a=t.dataset.act,id=t.dataset.id;if(!a)return;const A=api();
+ if(a=='logout'){if(S.mode=='demo'){location.reload();return}try{await sb.auth.signOut()}catch(er){}location.href=location.pathname;return}
  if(a=='accept')return run(()=>A.respond(id,true),'Oferta aceptada. Pase a firmar su contrato.');
  if(a=='decline')return run(()=>A.respond(id,false),'Oferta declinada');
  if(a=='balok')return run(()=>A.confirmBal(id,true,null),'Gracias, su balance quedó confirmado');
