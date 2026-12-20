@@ -7,9 +7,10 @@ Plataforma interna de Grupo Aurora Celeste (Aurora, Celeste, Celeste Colonial).
 | Carpeta | Contenido |
 |---|---|
 | `web/index.html` | La aplicación completa (una sola página) |
-| `scripts/build_web.py` | Incrusta la página en `supabase/functions/web/index.ts` |
-| `cloudflare/worker.js` | Proxy del dominio op.aurora.com.do hacia la función `web` y paso `/sb/` hacia Supabase |
-| `.github/workflows/desplegar.yml` | Despliegue automático al subir cambios a `main` |
+| `cloudflare/worker.js` | Sirve la página con cabeceras de seguridad y pasa `/sb/` hacia Supabase |
+| `wrangler.jsonc` | Configuración del Worker `opa-aurora` y del dominio op.aurora.com.do |
+
+Despliegue: Cloudflare Workers Builds conectado a este repositorio. Cada push a `main` publica la nueva versión.
 
 Base de datos: Supabase `ckfctxndhsaqjbsggzql` (Postgres con RLS; toda escritura pasa por funciones con permisos y queda en auditoría).
 

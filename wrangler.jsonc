@@ -1,0 +1,9 @@
+{
+  // OPA en Cloudflare Workers: la página sale de web/ (archivos estáticos) y /sb/ pasa hacia Supabase.
+  "name": "opa-aurora",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./web", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": true },
+  "routes": [{ "pattern": "op.aurora.com.do", "custom_domain": true }],
+  "observability": { "enabled": true }
+}
