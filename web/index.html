@@ -139,7 +139,7 @@ textarea{min-height:70px}
 .ph h1{font-size:clamp(26px,3vw,34px)}
 .ph p{margin:6px 0 0;color:var(--mut)}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:18px;border-bottom:1px solid var(--line)}
-.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;min-height:44px;white-space:nowrap;color:var(--mut);font-weight:500}
+.tabs{scrollbar-width:thin}.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;min-height:44px;white-space:nowrap;color:var(--mut);font-weight:500}
 .tabs button.on{color:var(--ink);border-color:var(--sun);font-weight:700}
 .tabs button i{font-style:normal;background:var(--sun);color:#fff;font-weight:700;border-radius:9px;padding:0 6px;font-size:12px;margin-left:4px}
 .ring{width:120px;height:120px;flex:none}
@@ -191,6 +191,22 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 .alert.i{background:var(--soft);color:var(--blue)}
 .alert p{margin:0;color:var(--ink)}
 .f2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+
+.stp{margin:2px 0 14px}.stpbar{display:flex;align-items:flex-start}
+.stp .st{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:64px;text-align:center}
+.stp .st b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px Archivo,sans-serif;background:var(--surface,#fff);border:2px solid var(--line);color:var(--mut)}
+.stp .st span{font-size:12px;color:var(--mut);line-height:1.2}
+.stp .st.done b{background:var(--blue);border-color:var(--blue);color:#fff}.stp .st.done span{color:var(--ink)}
+.stp .st.cur b{border-color:var(--sun);color:var(--sun);box-shadow:0 0 0 4px color-mix(in srgb,var(--sun) 18%,transparent)}.stp .st.cur span{color:var(--ink);font-weight:600}
+.stp .st.end b{background:var(--bad);border-color:var(--bad);color:#fff}.stp .st.end.soft b{background:var(--mut);border-color:var(--mut)}.stp .st.end span{color:var(--bad);font-weight:600}
+.stp .ln{flex:1;height:3px;margin-top:14px;border-radius:2px;background:linear-gradient(90deg,var(--blue) calc(var(--f)*100%),var(--line) 0);min-width:12px}
+.stp.sm{margin:0;min-width:0}.stp.sm .st{width:auto}.stp.sm .st b{width:22px;height:22px;font-size:11px;border-width:2px}.stp.sm .ln{margin-top:10px;min-width:8px}.stp.sm .stpl{font-size:12px;color:var(--mut);margin-top:5px}
+.stgtiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.stgt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface,#fff);cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.stgt b{font:800 26px Archivo,sans-serif;font-stretch:115%}.stgt span{font-size:12.5px;color:var(--mut)}.stgt.hot b{color:var(--sun)}.stgt.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.stgrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.stgrow[data-loan]{cursor:pointer}.stgrow:last-child{border-bottom:0}
+.stgwho{display:flex;flex-direction:column;gap:2px;min-width:0}
+@media (max-width:700px){.stgrow{grid-template-columns:1fr;gap:8px}.stp .st{width:66px}.stp .st span{font-size:10px;letter-spacing:-.1px}}
 .memlist{display:grid;gap:6px 14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));max-height:240px;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:12px}
 .f3{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
 .msg.ok{background:#e3f6ee;color:#0b5a3c}
@@ -457,8 +473,8 @@ const isBullet=(m,t)=>+m>0&&+m==+t-1;
 function navFor(){const items=MODULES.map(([k,t,act])=>`<button data-v="${k}" class="${S.view==k?'on':''} ${act?'':'off'}">${icon(k)}<span>${t}</span>${act?'':'<em>Próximo</em>'}</button>`);
  return `<h4>Módulos</h4>${items.slice(0,3).join('')}<h4>En la hoja de ruta</h4>${items.slice(3).join('')}`}
 const TABS={empleado:[['mi','Mi préstamo'],['solicitar','Solicitar'],['historial','Historial']],
- gestor:[['bandeja','Bandeja'],['presupuesto','Calculadora'],['cartera','Cartera'],['cobro','Cobro a nómina'],['reportes','Reportes'],['importar','Cargar préstamos']],
- direccion:[['panel','Panel'],['decidir','Por decidir'],['ofertas','Ofertas'],['presupuesto','Calculadora'],['desembolsos','Desembolsos'],['credito','Crédito por empleado'],['cartera','Cartera'],['cobro','Cobros'],['reportes','Reportes'],['parametros','Parámetros']],
+ gestor:[['etapas','Etapas'],['bandeja','Bandeja'],['presupuesto','Calculadora'],['cartera','Cartera'],['cobro','Cobro a nómina'],['reportes','Reportes'],['importar','Cargar préstamos']],
+ direccion:[['panel','Panel'],['etapas','Etapas'],['decidir','Por decidir'],['ofertas','Ofertas'],['presupuesto','Calculadora'],['desembolsos','Desembolsos'],['credito','Crédito por empleado'],['cartera','Cartera'],['cobro','Cobros'],['reportes','Reportes'],['parametros','Parámetros']],
  nomina:[['cobro','Cobros y pagos']]};
 
 async function render(){
@@ -495,11 +511,43 @@ async function viewHome(){const name=S.mode=='demo'?(S.role=='empleado'?emp('e1'
 const schedTable=(rows,showPaid=true)=>`<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Vence</th><th>Tipo</th><th class="n">Interés</th><th class="n">Capital</th><th class="n">Cuota</th><th class="n">Saldo después</th>${showPaid?'<th>Estado</th>':''}</tr></thead><tbody>${rows.map(s=>`<tr><td>${s.n}</td><td>${fd(s.due_date)}</td><td>${s.kind=='redito'?'Solo rédito':'Amortización'}</td><td class="n">${RD(s.interest)}</td><td class="n">${RD(s.principal)}</td><td class="n"><b>${RD(s.installment)}</b></td><td class="n">${RD(+s.opening_balance-+s.principal)}</td>${showPaid?`<td>${pill(s.status||'pendiente')}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
 const totals=rows=>({int:r2(rows.reduce((a,s)=>a+ +s.interest,0)),tot:r2(rows.reduce((a,s)=>a+ +s.installment,0)),max:Math.max(0,...rows.map(s=>+s.installment))});
 
+// ---------- Etapas de un préstamo ----------
+const STAGES=['Solicitado','Aprobado','Firmado','Desembolsado','Completado'];
+const TERMINAL={rechazada:'Rechazado',cancelada:'Cancelado',declinada:'Declinado por el empleado',vencida:'Oferta vencida',cancelado:'Cancelado',refinanciado:'Refinanciado'};
+function stageOf(req,loan){
+ if(loan){const pct=loan.principal?Math.max(0,Math.min(1,1-(+loan.balance||0)/ +loan.principal)):0;
+  if(loan.status=='pendiente_firma')return{done:2,cur:2,label:'Por firmar contrato y pagaré',key:'firma'};
+  if(loan.status=='pendiente_desembolso')return{done:3,cur:3,label:'Firmado, por desembolsar',key:'desembolso'};
+  if(loan.status=='activo')return{done:4,cur:4,pct,label:`Activo · ${Math.round(pct*100)}% pagado`,key:'activo'};
+  if(loan.status=='pagado')return{done:5,cur:null,pct:1,label:'Completado',key:'completado'};
+  return{done:4,cur:null,end:4,label:TERMINAL[loan.status]||loan.status,key:'cerrado',soft:loan.status=='refinanciado'}}
+ const s=req?.status;
+ if(['presupuesto','solicitada','en_revision'].includes(s))return{done:0,cur:0,label:s=='presupuesto'?'Presupuesto enviado, esperando al empleado':s=='en_revision'?'Validado por la gestora, por decidir':'Solicitado, por validar',key:'solicitud'};
+ if(['aprobada','contraoferta'].includes(s))return{done:1,cur:1,label:s=='contraoferta'?'Contraoferta, esperando al empleado':'Aprobado, esperando aceptación',key:'aprobado'};
+ const at=['rechazada'].includes(s)?1:['declinada','vencida'].includes(s)?2:1;
+ return{done:at-1,cur:null,end:at-1,label:TERMINAL[s]||s,key:'cerrado'}}
+function stepper(st,compact){const n=STAGES.length;
+ return `<div class="stp${compact?' sm':''}" role="img" aria-label="Etapa: ${esc(st.label)}"><div class="stpbar">${STAGES.map((t,i)=>{const isEnd=st.end===i,cls=isEnd?(st.soft?'end soft':'end'):i<st.done?'done':i===st.cur?'cur':'';
+  const line=i<n-1?`<i class="ln" style="--f:${i+1<st.done?1:(i===3&&st.done===4&&st.pct!=null?st.pct.toFixed(3):0)}"></i>`:'';
+  const lab=isEnd?esc(st.label):(i===4&&st.key=='activo'?`Pagando ${Math.round(st.pct*100)}%`:t);return `<div class="st ${cls}"><b>${isEnd?(st.soft?'↻':'×'):i<st.done?'✓':i+1}</b>${compact?'':`<span>${lab}</span>`}</div>${line}`}).join('')}</div>${compact?`<div class="stpl">${esc(st.label)}</div>`:''}</div>`}
+async function pipelineItems(){const A=api(),rq=await A.reqs(),ls=await A.loans();const byReq={};ls.forEach(l=>{if(l.request_id)byReq[l.request_id]=l});
+ const items=rq.map(r=>({req:r,loan:byReq[r.id]||null,emp:r.emp,company:r.company,amount:byReq[r.id]?.principal??r.offered_amount??r.amount_requested,date:r.created_at,code:'S'+r.code}));
+ ls.filter(l=>!l.request_id).forEach(l=>items.push({req:null,loan:l,emp:l.emp,company:l.company,amount:l.principal,date:l.disbursed_at||l.start_date,code:'#'+l.code}));
+ items.forEach(it=>it.st=stageOf(it.req,it.loan));return items.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))}
+const etapasView=async()=>{const items=await pipelineItems(),f=S.stage||'abiertos';
+ const G=[['solicitud','1 · Solicitado'],['aprobado','2 · Aprobado'],['firma','3 · Por firmar'],['desembolso','4 · Por desembolsar'],['activo','Activos'],['completado','Completados'],['cerrado','Cerrados sin préstamo']];
+ const cnt=k=>items.filter(i=>i.st.key==k).length,open=['solicitud','aprobado','firma','desembolso'];
+ const shown=items.filter(i=>f=='todos'||(f=='abiertos'?open.includes(i.st.key):i.st.key==f));
+ return `<div class="stgtiles">${G.map(([k,t])=>`<button class="stgt ${f==k?'on':''} ${open.includes(k)&&cnt(k)?'hot':''}" data-stage="${k}"><b>${cnt(k)}</b><span>${t}</span></button>`).join('')}</div>
+ <div class="row" style="margin:12px 0;gap:8px"><button class="chip ${f=='abiertos'?'on':''}" data-stage="abiertos">En proceso</button><button class="chip ${f=='todos'?'on':''}" data-stage="todos">Todos</button></div>
+ <div class="card">${shown.length?shown.map(i=>`<div class="stgrow" ${i.loan?`data-loan="${i.loan.id}" tabindex="0"`:''}><div class="stgwho"><b>${esc(i.emp||'')}</b><span class="mute">${esc(i.company||'')} · ${RD0(i.amount)} · ${fd(i.date)} · ${i.code}</span></div>${stepper(i.st,true)}</div>`).join(''):'<p class="empty">No hay préstamos en esta etapa.</p>'}</div>`};
 // ---------- Vistas: empleado ----------
 const VIEWS={};
+VIEWS['gestor:etapas']=VIEWS['direccion:etapas']=()=>etapasView();
 VIEWS['empleado:mi']=async()=>{const ls=await api().myLoans(),rq=await api().myReqs();let h='';
+ const openReq=rq.find(r=>['solicitada','en_revision'].includes(r.status));if(openReq)h+=`<div class="card" style="margin-bottom:14px"><div class="row sb"><h3>Solicitud #${openReq.code} · ${RD0(openReq.amount_requested)} a ${openReq.term_requested} meses</h3>${pill(openReq.status)}</div>${stepper(stageOf(openReq,null))}</div>`;
  for(const r of rq.filter(r=>['presupuesto','aprobada','contraoferta'].includes(r.status))){const rows=sim(r.offered_amount,r.offered_rate,r.offered_redito_rate,r.offered_redito_months,r.offered_term,firstDue()),t=totals(rows),Q=r.status=='presupuesto';
-  h+=`<div class="card" style="border:2px solid var(--sky);margin-bottom:14px"><div class="row sb"><h3>${Q?'Le preparamos este presupuesto':r.request_type=='oferta'?'Tiene un préstamo disponible':r.status=='contraoferta'?'Le hacemos esta oferta':'Su solicitud fue aprobada'}</h3>${pill(r.status)}</div>
+  h+=`<div class="card" style="border:2px solid var(--sky);margin-bottom:14px">${stepper(stageOf(r,null))}<div class="row sb"><h3>${Q?'Le preparamos este presupuesto':r.request_type=='oferta'?'Tiene un préstamo disponible':r.status=='contraoferta'?'Le hacemos esta oferta':'Su solicitud fue aprobada'}</h3>${pill(r.status)}</div>
   ${r.offer_message?`<p>${esc(r.offer_message)}</p>`:''}${r.offer_expires?`<p class="mute">Disponible hasta el ${fd(r.offer_expires)}.</p>`:''}${r.status=='contraoferta'?`<p class="mute">Usted solicitó ${RD0(r.amount_requested)} a ${r.term_requested} meses.</p>`:''}
   <div class="grid"><div class="kpi"><small>${Q?'Monto':'Monto aprobado'}</small><b>${RD0(r.offered_amount)}</b><span>Recibe ${RD0(r.offered_amount-r.offered_closing_fee)} (gastos de cierre ${RD0(r.offered_closing_fee)})</span></div>
   <div class="kpi"><small>Plazo</small><b>${r.offered_term} meses</b><span>${isBullet(r.offered_redito_months,r.offered_term)?'Paga solo rédito y el capital al final':r.offered_redito_months?r.offered_redito_months+(r.offered_redito_months==1?' mes':' meses')+' de solo interés al '+r.offered_redito_rate+'%; el capital empieza en el mes '+(r.offered_redito_months+1):'Cuota fija'}</span></div>
@@ -513,7 +561,7 @@ VIEWS['empleado:mi']=async()=>{const ls=await api().myLoans(),rq=await api().myR
  for(const l of act){const sc=await api().sched(l.id),paid=sc.filter(s=>s.status=='pagada').length,next=sc.find(s=>s.status=='pendiente'||s.status=='parcial'),pi=r2((await api().pays(l.id)).reduce((a,p)=>a+ +p.applied_interest,0));
   if(l.balance_confirmation=='pendiente')h+=`<div class="alert"><p><b>Confirme su balance.</b> Este préstamo fue pasado desde Credilink. Revise el monto, las cuotas pagadas y el balance. Si algo no coincide, indíquelo.</p><div class="row"><button class="btn s" data-act="balok" data-id="${l.id}">Es correcto</button><button class="btn s r" data-act="balno" data-id="${l.id}">No lo reconozco</button></div></div>`;
   if(l.status!='activo')h+=`<div class="alert i"><p><b>${l.status=='pendiente_firma'?'Pase a firmar su contrato y pagaré.':'Contrato recibido.'}</b> ${l.status=='pendiente_firma'?'La gestora le indicará dónde firmarlos. Sin firma no hay desembolso.':'Su desembolso está en proceso.'}</p></div>`;
-  h+=`<div class="two" style="margin-bottom:14px"><div class="card kpi hero"><small>Préstamo #${l.code} · ${pill(l.status)}</small><b>${RD(l.balance)}</b><span>Balance de capital pendiente de ${RD0(l.principal)}</span>
+  h+=`<div class="card" style="margin-bottom:14px">${stepper(stageOf(null,l))}</div><div class="two" style="margin-bottom:14px"><div class="card kpi hero"><small>Préstamo #${l.code} · ${pill(l.status)}</small><b>${RD(l.balance)}</b><span>Balance de capital pendiente de ${RD0(l.principal)}</span>
   <div class="ringrow">${ring(1-l.balance/l.principal,'pagado')}<div><span>${paid} de ${sc.length} cuotas pagadas</span><br><span>Intereses pagados ${RD(pi)}</span></div></div></div>
   <div class="card"><h3>Próxima cuota</h3>${next?`<div class="kpi"><b>${RD(r2(next.installment-next.paid_interest-next.paid_principal))}</b><span>Vence el ${fd(next.due_date)} · se descuenta por nómina</span></div>`:'<p class="mute">Sin cuotas pendientes.</p>'}
   <dl class="dl" style="margin-top:12px"><dt>Tasa</dt><dd>${l.rate_monthly}% mensual</dd><dt>Plazo</dt><dd>${l.term_months} meses</dd><dt>Cuota</dt><dd>${RD(l.installment_amount)}</dd><dt>Origen</dt><dd>${l.origin=='opa'?'OPA':'Credilink'}</dd></dl></div></div>
@@ -687,7 +735,7 @@ VIEWS['direccion:decidir']=async()=>{const rq=(await api().reqs()).filter(r=>['s
   const P=r.offered_amount!=null;
   return `<div class="card" style="margin-bottom:14px" data-req="${r.id}"><div class="row sb"><h3>#${r.code} · ${esc(r.emp)}</h3><div class="row">${pill(r.status)}<span class="pill m">${TYPE[r.request_type]}</span></div></div>
   <p class="mute" style="margin:4px 0 12px">${esc(o.job_title||'')} · ${esc(r.company||'')} · ingresó ${fd(o.hire_date)} · solicitó ${RD0(r.amount_requested)} a ${r.term_requested} meses${r.redito_months_requested?`, ${r.redito_months_requested} ${r.redito_months_requested==1?"mes":"meses"} solo rédito`:''}${r.purpose?` · “${esc(r.purpose)}”`:''}</p>
-  ${r.policy_flags?.length?`<div class="msg e" style="margin-bottom:8px">Fuera de política: ${esc(r.policy_flags.join(', '))}. Solo se aprueba como excepción.</div>`:''}${r.review_note?`<div class="msg" style="margin-bottom:12px">Gestora: ${esc(r.review_note)}${P?` · propone ${RD0(r.offered_amount)} a ${r.offered_term} meses al ${r.offered_rate}%${r.offered_redito_months?`, ${r.offered_redito_months} ${r.offered_redito_months==1?'mes':'meses'} de solo interés`:''}`:''}</div>`:'<div class="msg e" style="margin-bottom:12px">Aún no validada por la gestora.</div>'}${r.employee_accepted_at?'<div class="msg ok" style="margin-bottom:12px">El empleado ya aceptó estas condiciones. Si las aprueba sin cambios, pasa directo a firma.</div>':''}
+  ${stepper(stageOf(r,null),true)}<div style="height:10px"></div>${r.policy_flags?.length?`<div class="msg e" style="margin-bottom:8px">Fuera de política: ${esc(r.policy_flags.join(', '))}. Solo se aprueba como excepción.</div>`:''}${r.review_note?`<div class="msg" style="margin-bottom:12px">Gestora: ${esc(r.review_note)}${P?` · propone ${RD0(r.offered_amount)} a ${r.offered_term} meses al ${r.offered_rate}%${r.offered_redito_months?`, ${r.offered_redito_months} ${r.offered_redito_months==1?'mes':'meses'} de solo interés`:''}`:''}</div>`:'<div class="msg e" style="margin-bottom:12px">Aún no validada por la gestora.</div>'}${r.employee_accepted_at?'<div class="msg ok" style="margin-bottom:12px">El empleado ya aceptó estas condiciones. Si las aprueba sin cambios, pasa directo a firma.</div>':''}
   <div class="two"><div><div class="f2">
    <label>Monto a aprobar<input type="number" data-f="amount" value="${P?r.offered_amount:r.amount_requested}"></label>
    <label>Plazo<input type="number" data-f="term" value="${P?r.offered_term:r.term_requested}" min="1" max="${s.max_term_months}"></label>
@@ -1053,7 +1101,7 @@ function ask(title,label,cb,required,val){modal(`<h3>${esc(title)}</h3><label st
 const run=async(fn,ok)=>{try{const r=await fn();if(ok)toast(ok);await render();return r}catch(e){toast(e.message,1)}};
 
 // ---------- Eventos ----------
-document.addEventListener('click',async e=>{if(e.target.classList?.contains('modal')){$('layer').innerHTML='';return}const t=e.target.closest('button,tr[data-loan],[data-close]');if(!t)return;
+document.addEventListener('click',async e=>{if(e.target.classList?.contains('modal')){$('layer').innerHTML='';return}const t=e.target.closest('button,[data-loan],[data-close]');if(!t)return;
  if(t.matches('[data-close]')&&(e.target==t||t.tagName=='BUTTON')){$('layer').innerHTML='';return}
  if(t.dataset.v){S.view=t.dataset.v;S.tab=null;return render()}
  if(t.dataset.gtab){S.gtab=t.dataset.gtab;return renderGastos()}
@@ -1061,6 +1109,7 @@ document.addEventListener('click',async e=>{if(e.target.classList?.contains('mod
  if(t.dataset.tab){S.view='prestamos';S.tab=t.dataset.tab;return render()}
  if(t.dataset.role){S.role=t.dataset.role;S.tab=null;return render()}
  if(t.dataset.filter){S.filter=t.dataset.filter;return render()}
+ if(t.dataset.stage){S.stage=t.dataset.stage;return render()}
  if(t.dataset.loan)return loanModal(t.dataset.loan);
  if(t.id=='bell'){modal(`<div class="row sb"><h3>Avisos</h3><button class="btn g s" data-close>Cerrar</button></div>${S.notes.map(n=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(n.title)}</b><div class="mute">${esc(n.body)} · ${fd(n.created_at)}</div></div>`).join('')||'<p class="mute">Sin avisos.</p>'}`);return}
  const a=t.dataset.act,id=t.dataset.id;if(!a)return;const A=api();
@@ -1100,6 +1149,7 @@ document.addEventListener('click',async e=>{if(e.target.classList?.contains('mod
   if(a=='override'&&!o.note.trim())return toast('Escriba el motivo de la excepción en la nota',1);
   return run(async()=>{const r=await A.decide(id,true,{...o,override:a=='override'});if(r?.status=='bloqueada')throw Error('La solicitud no cumple las reglas. Use “Aprobar con excepción”.')},'Decisión registrada')}
 });
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('layer').innerHTML){$('layer').innerHTML='';return}if(e.key=='Enter'&&e.target.matches?.('[data-loan]'))loanModal(e.target.dataset.loan)});
 document.addEventListener('input',e=>{const qc=e.target.closest('[data-rv],#quoteform');if(qc)qRefresh(qc);if(e.target.closest('#expform'))expCat();if(e.target.dataset.arq){const v=+e.target.value,x=+e.target.dataset.exp,d=r2(v-x);$('arqr'+e.target.dataset.arq).innerHTML=e.target.value===''?'':Math.abs(d)<0.5?'Cuadra con lo que debería haber.':`<span style="color:var(--bad)">Diferencia de ${RD(d)} contra los ${RD(x)} esperados.</span>`}if(e.target.dataset.offamt)e.target.dataset.touched=1;if(e.target.closest('#offform')||e.target.dataset.off||e.target.dataset.offamt)offRefresh();if(e.target.closest('#reqform'))reqEstimate();const c=e.target.closest('[data-req]');if(c)refreshDecision(c)});
 document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.xcat){try{await gapi().setCat(t.dataset.xcat,t.value);toast('Clasificación cambiada')}catch(er){toast(er.message,1)}}if(t.id=='xfile'&&t.files[0]&&t.files[0].type.startsWith('image/')){const u=URL.createObjectURL(t.files[0]);$('xprev').src=u;$('xprev').style.display='block';S.xprev=u}if(t.closest('#offform')||t.dataset.off)offRefresh();
  if(t.id=='rtype'){$('rrefw')&&($('rrefw').hidden=t.value=='nuevo')}
