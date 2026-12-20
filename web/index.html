@@ -222,6 +222,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 .appic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--ac);color:#fff;margin-bottom:8px}.appic svg{width:24px;height:24px;stroke:#fff}
 .apptile b{font:700 17px/1.2 Archivo,sans-serif}.appdesc{font-size:13.5px;color:var(--mut);line-height:1.35}
 .apptile.later{cursor:default;background:transparent;border-style:dashed}.apptile.later .appic{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}.apptile.later .appic svg{stroke:var(--ac)}
+.apptile em.pend{background:var(--sun);border-color:var(--sun);color:#fff;font-weight:600}
 .apptile em{position:absolute;top:14px;right:14px;font-style:normal;font-size:11.5px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .notes{padding:6px 18px}.note{display:grid;gap:2px;padding:12px 0;border-bottom:1px solid var(--line)}.note:last-child{border-bottom:0}.note span{color:var(--mut);font-size:14px}.note small{color:var(--mut);font-size:12px}
 @media (prefers-reduced-motion:reduce){.apptile{transition:none}}
@@ -546,11 +547,13 @@ async function viewHome(){const d=await homeData();const R0=RD0;
   if(S.role=='direccion'){const p=d.pend||[],bx=(d.boxes||[]).filter(b=>b.active),fr=(d.freq||[]).filter(r=>r.status=='solicitada').length;
    st.gastos=p.length?`${p.length} gastos por aprobar`:`${bx.length} cajas activas`;
    kp.push(['Gastos por aprobar',R0(p.reduce((a,e)=>a+ +e.amount,0)),`${p.length} comprobantes${fr?` · ${fr} pedidos de fondos`:''}`,'gastos'],['Efectivo en cajas chicas',R0(bx.reduce((a,b)=>a+b.cash,0)),`${bx.length} cajas activas`,'gastos'])}}
+ const pend={};if(S.role=='empleado'){pend.prestamos=(d.reqs||[]).filter(r=>['presupuesto','aprobada','contraoferta'].includes(r.status)).length+(d.loans||[]).filter(l=>l.balance_confirmation=='pendiente').length}
+ else if(S.role=='nomina'){pend.prestamos=(d.batches||[]).filter(b=>b.status=='enviado_nomina').length}
+ else{pend.prestamos=(d.reqs||[]).filter(r=>S.role=='direccion'?['solicitada','en_revision'].includes(r.status):r.status=='solicitada').length+(d.batches||[]).filter(b=>b.status=='transferido').length;if(S.role=='direccion')pend.gastos=(d.pend||[]).length+(d.freq||[]).filter(r=>r.status=='solicitada').length}
  const tiles=MODULES.slice(1).map(([k,t,a])=>{const [name,desc,col]=MODINFO[k]||[t,'','#4A6B82'];
-  return `<button class="apptile ${a?'':'later'}" ${a?`data-v="${k}"`:'disabled'} style="--ac:${col}"><span class="appic">${icon(k)}</span><b>${esc(name)}</b><span class="appdesc">${esc(a?(st[k]||desc):desc)}</span>${a?'':'<em>Próximo</em>'}</button>`}).join('');
+  const n=pend[k]||0;return `<button class="apptile ${a?'':'later'}" ${a?`data-v="${k}"`:'disabled'} style="--ac:${col}"><span class="appic">${icon(k)}</span><b>${esc(name)}</b><span class="appdesc">${esc(desc)}</span>${a?(n?`<em class="pend">${n} pendiente${n>1?'s':''}</em>`:''):'<em>Próximo</em>'}</button>`}).join('');
  const notes=S.notes.slice(0,5).map(n=>`<div class="note"><b>${esc(n.title)}</b><span>${esc(n.body)}</span><small>${fd(n.created_at)}</small></div>`).join('')||'<p class="mute" style="margin:0">No hay avisos nuevos.</p>';
- return `<div class="homehead"><div><p class="hdate">${esc(hoy)}</p><h1>${first?`Hola, ${esc(first)}`:'Bienvenido a OPA'}</h1><p class="mute" style="margin:4px 0 0">${S.role=='direccion'?'Así está el grupo hoy.':S.role=='empleado'?'Elija lo que necesita hacer.':'Su trabajo pendiente en OPA.'}</p></div></div>
- ${kp.length?`<div class="homekpis">${kp.map(([a,b,c,v])=>`<button class="hk" data-v="${v}"><small>${esc(a)}</small><b>${esc(b)}</b><span>${esc(c)}</span></button>`).join('')}</div>`:''}
+ return `<div class="homehead"><div><p class="hdate">${esc(hoy)}</p><h1>${first?`Hola, ${esc(first)}`:'Bienvenido a OPA'}</h1><p class="mute" style="margin:4px 0 0">Elija la aplicación que desea usar.</p></div></div>
  <h2 class="homesec">Aplicaciones</h2><div class="appgrid">${tiles}</div>
  <h2 class="homesec">Avisos</h2><div class="card notes">${notes}</div>`}
 const schedTable=(rows,showPaid=true)=>`<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Vence</th><th>Tipo</th><th class="n">Interés</th><th class="n">Capital</th><th class="n">Cuota</th><th class="n">Saldo después</th>${showPaid?'<th>Estado</th>':''}</tr></thead><tbody>${rows.map(s=>`<tr><td>${s.n}</td><td>${fd(s.due_date)}</td><td>${s.kind=='redito'?'Solo rédito':'Amortización'}</td><td class="n">${RD(s.interest)}</td><td class="n">${RD(s.principal)}</td><td class="n"><b>${RD(s.installment)}</b></td><td class="n">${RD(+s.opening_balance-+s.principal)}</td>${showPaid?`<td>${pill(s.status||'pendiente')}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
