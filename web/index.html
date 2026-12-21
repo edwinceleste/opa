@@ -381,6 +381,8 @@ const demoApi={
  async quote(o){if(D.reqs.some(r=>r.employee_id==o.emp&&['presupuesto','solicitada','en_revision','aprobada','contraoferta'].includes(r.status)))throw Error('Este empleado ya tiene una solicitud o presupuesto en curso');if(+o.redito>=+o.term)throw Error('El plazo debe ser mayor que los meses de solo interés');const inst=Math.max(...sim(+o.amount,+o.rate,+o.rrate,+o.redito,+o.term,today()).map(s=>s.installment));
   D.reqs.push({id:'r'+(++D.seq.req),code:D.seq.req,employee_id:o.emp,request_type:'nuevo',amount_requested:+o.amount,term_requested:+o.term,redito_months_requested:+o.redito,status:'presupuesto',offered_amount:+o.amount,offered_term:+o.term,offered_rate:+o.rate,offered_redito_rate:+o.rrate,offered_redito_months:+o.redito,offered_closing_fee:+o.fee,offered_installment:inst,offer_message:o.message||null,quoted_by:'gestora',policy_flags:demoFlags(o.emp),created_at:today()});
   D.notes.push({id:Date.now(),emp:o.emp,title:'Presupuesto de préstamo',body:`Le preparamos un presupuesto de ${RD0(o.amount)} a ${o.term} meses. Entre a OPA para verlo y aceptarlo.`,created_at:today()})},
+ async createFor(o){if(D.reqs.some(r=>r.employee_id==o.emp&&['solicitada','en_revision','aprobada','contraoferta'].includes(r.status)))throw Error('El empleado ya tiene una solicitud en curso');if(+o.redito>=+o.term)throw Error('El plazo debe ser mayor que los meses de solo interés');const inst=Math.max(...sim(+o.amount,+o.rate,+o.rrate,+o.redito,+o.term,today()).map(s=>s.installment));
+  D.reqs.push({id:'r'+(++D.seq.req),code:D.seq.req,employee_id:o.emp,request_type:'nuevo',amount_requested:+o.amount,term_requested:+o.term,redito_months_requested:+o.redito,purpose:o.purpose||null,status:'en_revision',review_note:'Registrada por la gestora a nombre del empleado',offered_amount:+o.amount,offered_term:+o.term,offered_rate:+o.rate,offered_redito_rate:+o.rrate,offered_redito_months:+o.redito,offered_closing_fee:+o.fee,offered_installment:inst,employee_accepted_at:today(),quoted_by:'gestora',policy_flags:demoFlags(o.emp),created_at:today()})},
  async respondQuote(id,ok){const r=D.reqs.find(x=>x.id==id&&x.status=='presupuesto');if(!r)throw Error('No hay presupuesto pendiente');if(ok)Object.assign(r,{status:'en_revision',employee_accepted_at:today(),review_note:r.review_note||'Presupuesto preparado por la gestora y aceptado por el empleado'});else r.status='declinada'},
  async decide(id,approve,o){const r=D.reqs.find(x=>x.id==id);
   if(!approve){r.status='rechazada';r.decided_at=today();r.decision_note=o.note;D.notes.push({id:Date.now(),emp:r.employee_id,title:'Solicitud de préstamo',body:'Su solicitud no fue aprobada en esta ocasión.',created_at:today()});return{status:'rechazada'}}
@@ -442,6 +444,7 @@ const liveApi={
  async submit(o){chk(await sb.rpc('submit_loan_request',{p_amount:+o.amount,p_term:+o.term,p_redito_months:+o.redito,p_type:o.type,p_purpose:o.purpose,p_ref_loan:o.ref||null}))},
  async cancel(id){chk(await sb.rpc('cancel_loan_request',{p_id:id}))},
  async review(id,note,o){chk(await sb.rpc('review_loan_request',{p_id:id,p_note:note,p_amount:+o.amount,p_term:+o.term,p_rate:+o.rate,p_redito_months:+o.redito,p_redito_rate:+o.rrate}))},
+ async createFor(o){return chk(await sb.rpc('create_loan_request_for',{p_employee:o.emp,p_amount:+o.amount,p_term:+o.term,p_rate:+o.rate,p_redito_months:+o.redito,p_redito_rate:+o.rrate,p_closing_fee:+o.fee,p_purpose:o.purpose||null}))},
  async quote(o){chk(await sb.rpc('create_loan_quote',{p_employee:o.emp,p_amount:+o.amount,p_term:+o.term,p_rate:+o.rate,p_redito_months:+o.redito,p_redito_rate:+o.rrate,p_closing_fee:+o.fee,p_message:o.message||null}))},
  async respondQuote(id,ok){chk(await sb.rpc('respond_loan_quote',{p_id:id,p_accept:ok}))},
  async decide(id,approve,o){return chk(await sb.rpc('decide_loan_request_v2',{p_id:id,p_approve:approve,p_amount:approve?+o.amount:null,p_term:approve?+o.term:null,p_rate:approve?+o.rate:null,p_redito_rate:approve?+o.rrate:null,p_redito_months:approve?+o.redito:null,p_closing_fee:approve?+o.fee:null,p_note:o.note||null,p_override:!!o.override}))},
@@ -498,7 +501,7 @@ const regInst=l=>isBullet(l.redito_months,l.term_months)?r2(l.principal*(l.redit
 function navFor(){const items=MODULES.map(([k,t,act])=>`<button data-v="${k}" class="${S.view==k?'on':''} ${act?'':'off'}">${icon(k)}<span>${t}</span>${act?'':'<em>Próximo</em>'}</button>`);
  return `<h4>Módulos</h4>${items.slice(0,3).join('')}<h4>En la hoja de ruta</h4>${items.slice(3).join('')}`}
 const TABS={empleado:[['mi','Mi préstamo'],['solicitar','Solicitar'],['historial','Historial']],
- gestor:[['etapas','Etapas'],['bandeja','Bandeja'],['presupuesto','Calculadora'],['cartera','Cartera'],['cobro','Cobro a nómina'],['reportes','Reportes'],['importar','Cargar préstamos']],
+ gestor:[['etapas','Etapas'],['presupuesto','Calculadora'],['bandeja','Bandeja'],['decidir','Por aprobar'],['desembolsos','Desembolsos'],['cartera','Cartera'],['cobro','Cobro a nómina'],['reportes','Reportes'],['importar','Cargar préstamos']],
  direccion:[['panel','Panel'],['etapas','Etapas'],['decidir','Por decidir'],['ofertas','Ofertas'],['presupuesto','Calculadora'],['desembolsos','Desembolsos'],['credito','Crédito por empleado'],['cartera','Cartera'],['cobro','Cobros'],['reportes','Reportes'],['parametros','Parámetros']],
  nomina:[['cobro','Cobros y pagos']]};
 
@@ -514,13 +517,13 @@ async function render(){
  if(S.view!='prestamos'){const t=MODULES.find(x=>x[0]==S.view)[1];return m.innerHTML=`<div class="card soon"><div class="soonic">${icon(S.view)}</div><h2>${esc(t)}</h2><p>${esc(SOON[S.view])}</p><span class="pill w">En la hoja de ruta</span></div>`}
  const tabs=TABS[S.role];if(!tabs.some(t=>t[0]==S.tab))S.tab=tabs[0][0];
  const counts=await tabCounts();
- const head=`<div class="ph"><div><h1>Credit Link</h1><p>${esc({empleado:'Préstamos para empleados en nómina, descontados por nómina.',gestor:'Validación, documentos, pagos y cobro mensual. La aprobación la hace Dirección.',direccion:'Aprobación, límites por empleado y estado del fondo.',nomina:'Relación de cuotas a descontar por nómina y transferencia al fondo.'}[S.role])}</p></div></div>
+ const head=`<div class="ph"><div><h1>Credit Link</h1><p>${esc({empleado:'Préstamos para empleados en nómina, descontados por nómina.',gestor:'Cálculo, solicitudes, aprobación, contratos, desembolsos, pagos y cobro mensual. No se borran préstamos ni pagos.',direccion:'Aprobación, límites por empleado y estado del fondo.',nomina:'Relación de cuotas a descontar por nómina y transferencia al fondo.'}[S.role])}</p></div></div>
  <div class="tabs">${tabs.map(([k,t])=>`<button data-tab="${k}" class="${S.tab==k?'on':''}">${t}${counts[k]?`<i>${counts[k]}</i>`:''}</button>`).join('')}</div>`;
  m.innerHTML=head+'<div id="tabbody"><div class="empty">Cargando…</div></div>';
  try{$('tabbody').innerHTML=await VIEWS[S.role+':'+S.tab]()}catch(e){$('tabbody').innerHTML=`<div class="msg e">${esc(e.message)}</div>`}
 }
 async function tabCounts(){const c={};try{
- if(S.role=='gestor'){const rq=await api().reqs(),ls=await api().loans(),bs=await api().batches();c.bandeja=rq.filter(r=>r.status=='solicitada').length+ls.filter(l=>l.status=='pendiente_firma').length;c.cobro=bs.filter(b=>b.status=='transferido').length}
+ if(S.role=='gestor'){const rq=await api().reqs(),ls=await api().loans(),bs=await api().batches();c.bandeja=rq.filter(r=>r.status=='solicitada').length+ls.filter(l=>l.status=='pendiente_firma').length;c.cobro=bs.filter(b=>b.status=='transferido').length;c.decidir=rq.filter(r=>r.status=='en_revision').length;c.desembolsos=ls.filter(l=>l.status=='pendiente_desembolso').length}
  if(S.role=='direccion'){const rq=await api().reqs(),ls=await api().loans();c.decidir=rq.filter(r=>['solicitada','en_revision'].includes(r.status)).length;c.desembolsos=ls.filter(l=>['pendiente_firma','pendiente_desembolso'].includes(l.status)).length}
  if(S.role=='nomina'){c.cobro=(await api().batches()).filter(b=>b.status=='enviado_nomina').length}
  if(S.role=='empleado'){const rq=await api().myReqs();c.mi=rq.filter(r=>['presupuesto','aprobada','contraoferta'].includes(r.status)).length+(await api().myLoans()).filter(l=>l.balance_confirmation=='pendiente').length}}catch(e){}return c}
@@ -645,8 +648,8 @@ VIEWS['gestor:bandeja']=async()=>{const rq=(await api().reqs()).filter(r=>r.stat
  <p style="margin:6px 0">${TYPE[r.request_type]} · ${RD0(r.amount_requested)} a ${r.term_requested} meses${r.redito_months_requested?` · ${r.redito_months_requested} ${r.redito_months_requested==1?"mes":"meses"} solo rédito`:''}${r.purpose?` · ${esc(r.purpose)}`:''}</p>
  <div data-rv="${r.id}"><div class="f3" style="margin-top:8px">${MODSEL('data-q',isBullet(r.redito_months_requested,r.term_requested)?'bullet':'')}<label>Monto<input type="number" data-q="amount" value="${r.amount_requested}"></label><label>Plazo (meses)<input type="number" data-q="term" value="${r.term_requested}" min="1"></label><label>Tasa mensual %<input type="number" step="0.1" data-q="rate" value="${S.settings.default_rate}"></label><label>Meses de solo interés<input type="number" data-q="redito" value="${r.redito_months_requested||0}" min="0"></label><label>Tasa en solo interés %<input type="number" step="0.1" data-q="rrate" value="${S.settings.default_redito_rate}"></label></div>
  <div class="mute" data-qres style="margin:6px 0"></div>
- <div class="row"><input id="rv${r.id}" placeholder="Nota de validación (documentos, datos verificados)" style="flex:1"><button class="btn s" data-act="review" data-id="${r.id}">Validar y pasar a Dirección</button></div></div></div>`).join(''):'<p class="mute">No hay solicitudes nuevas.</p>'}
- <p class="mute">Puede ajustar plazo, tasa y meses de solo interés antes de pasarla. La aprobación final la hace Dirección.</p></div>`;
+ <div class="row"><input id="rv${r.id}" placeholder="Nota de validación (documentos, datos verificados)" style="flex:1"><button class="btn s" data-act="review" data-id="${r.id}">Validar y pasar a aprobación</button></div></div></div>`).join(''):'<p class="mute">No hay solicitudes nuevas.</p>'}
+ <p class="mute">Puede ajustar plazo, tasa y meses de solo interés. Después la aprueba en Por aprobar. Lo que esté fuera de las reglas lo aprueba Dirección.</p></div>`;
  h+=`<div class="card" style="margin-top:14px"><h3>Contratos por firmar</h3>${ls.length?(await Promise.all(ls.map(async l=>{const d=await api().docs(l.id);const has=k=>d.some(x=>x.kind==k);
   return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="row sb"><b>#${l.code} · ${esc(l.emp)}</b><span>${RD0(l.principal)} · ${l.term_months} meses · cuota ${RD(l.installment_amount)}</span></div>
   <div class="f2" style="margin-top:8px"><label>Contrato firmado ${has('contrato')?'<span class="pill ok">Subido</span>':''}<input type="file" accept="application/pdf,image/*" data-up="contrato" data-id="${l.id}"></label>
@@ -708,7 +711,8 @@ VIEWS['gestor:presupuesto']=VIEWS['direccion:presupuesto']=async()=>{const s=S.s
  ${MODSEL('data-q')}<div class="f3"><label>Monto (RD$)<input type="number" data-q="amount" value="20000" step="500"></label><label>Plazo (meses)<input type="number" data-q="term" value="12" min="1"></label><label>Tasa mensual %<input type="number" step="0.1" data-q="rate" value="${s.default_rate}"></label><label>Meses de solo interés<input type="number" data-q="redito" value="0" min="0"></label><label>Tasa en solo interés %<input type="number" step="0.1" data-q="rrate" value="${s.default_redito_rate}"></label><label>Gastos de cierre<input type="number" id="qfee" value="${s.default_closing_fee}"></label></div>
  <label>Empleado<select id="qemp"><option value="">Elija para enviarle el presupuesto</option>${es.map(e=>`<option value="${e.id}">${esc(e.full_name)}</option>`).join('')}</select></label>
  <label>Mensaje para el empleado<input id="qmsg" placeholder="Opcional"></label>
- <button class="btn">Enviar presupuesto</button></div></form>
+ <div class="row"><button class="btn">Enviar presupuesto</button><button class="btn g" type="button" data-act="forreq">Registrar solicitud a su nombre</button></div>
+ <p class="mute" style="margin:0">Use "Registrar solicitud" cuando el empleado ya aceptó estas condiciones con usted o no tiene acceso a OPA. Pasa directo a Por aprobar.</p></div></form>
  <div class="card"><h3>Resultado</h3><div id="qres" data-qres></div></div></div>
  <div class="card row sb" style="margin-top:14px"><div><h3>Enlace de solicitud</h3><p class="mute" style="margin:0">Mándeselo al empleado para que calcule y solicite desde su teléfono.</p></div><button class="btn g" type="button" data-act="copylink">Copiar enlace</button></div>
  ${rq.length?`<div class="card" style="margin-top:14px"><h3>Presupuestos recientes</h3><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Empleado</th><th class="n">Monto</th><th>Plazo</th><th class="n">Cuota</th><th>Estado</th></tr></thead><tbody>${rq.map(r=>`<tr><td>${r.code}</td><td>${esc(r.emp)}</td><td class="n">${RD0(r.offered_amount)}</td><td>${r.offered_term} meses${r.offered_redito_months?` · ${r.offered_redito_months} solo interés`:''}</td><td class="n">${RD(r.offered_installment)}</td><td>${pill(r.status)}</td></tr>`).join('')}</tbody></table></div></div>`:''}`};
@@ -782,7 +786,7 @@ function offRefresh(){if(!$('offform'))return;const o=offRead();$('oredw').hidde
  $('osim').innerHTML=rows.length?(o.prod=='bullet'?`Por cada ${RD0(o.amount)}: rédito de ${RD(rows[0].installment)} al mes durante ${o.term-1} meses y ${RD(t.max)} el último mes. Ganancia ${RD0(t.int+o.fee)}.<div class="msg e" style="margin-top:8px">El capital completo se cobra en el último mes y no cabe en un descuento de nómina normal. En la práctica sale de la regalía, de una renovación o de las prestaciones.</div>`:`Por cada ${RD0(o.amount)}: cuota de ${o.redito?RD(rows[0].installment)+' los primeros '+o.redito+' meses y luego ':''}${RD(t.max)}. Ganancia ${RD0(t.int+o.fee)}.`):'Revise el plazo y los meses de rédito.';
  const sel=[...document.querySelectorAll('[data-off]:checked')],tot=sel.reduce((a,c)=>a+ +document.querySelector(`[data-offamt="${c.dataset.off}"]`).value,0);
  $('otot').textContent=sel.length?`${sel.length} empleados · ${RD0(tot)} en ofertas`:'Seleccione empleados'}
-VIEWS['direccion:decidir']=async()=>{const rq=(await api().reqs()).filter(r=>['solicitada','en_revision'].includes(r.status));const ov=await api().overview(),s=S.settings;
+VIEWS['gestor:decidir']=VIEWS['direccion:decidir']=async()=>{const rq=(await api().reqs()).filter(r=>['solicitada','en_revision'].includes(r.status));const ov=await api().overview(),s=S.settings;
  if(!rq.length)return '<div class="card empty">No hay solicitudes por decidir.</div>';
  return rq.map(r=>{const o=ov.find(x=>x.employee_id==r.employee_id)||{};const rate=o.custom_rate??s.default_rate;
   const P=r.offered_amount!=null;
@@ -799,7 +803,7 @@ VIEWS['direccion:decidir']=async()=>{const rq=(await api().reqs()).filter(r=>['s
    <label style="margin-top:10px">Nota de la decisión<input data-f="note" placeholder="Obligatoria si aprueba por encima de las reglas"></label>
    <div class="warns" data-w></div><div data-sim class="mute"></div>
    <div class="row" style="margin-top:10px"><button class="btn" data-act="approve" data-id="${r.id}">Aprobar</button><button class="btn g" data-act="override" data-id="${r.id}" hidden>Aprobar con excepción</button><button class="btn r" data-act="reject" data-id="${r.id}">Rechazar</button></div></div>
-  <div class="card" style="background:var(--soft);border:0"><h3>Capacidad (solo Dirección)</h3><dl class="dl">
+  <div class="card" style="background:var(--soft);border:0"><h3>Capacidad</h3><dl class="dl">
    <dt>Salario mensual</dt><dd>${RD0(o.monthly_salary)}</dd><dt>Antigüedad</dt><dd>${Math.floor((o.months_employed||0)/12)} años ${(o.months_employed||0)%12} meses</dd>
    <dt>Prestaciones estimadas</dt><dd>${RD0(o.prestaciones_est)}</dd><dt>Porcentaje asignado</dt><dd>${o.pct_prestaciones}%</dd>
    <dt>Máximo por prestaciones</dt><dd><b>${RD0(o.max_by_prestaciones)}</b></dd><dt>Deuda actual</dt><dd>${RD0(o.outstanding)}</dd>
@@ -809,15 +813,15 @@ async function refreshDecision(card){const id=card.dataset.req,r=(await api().re
  card.querySelector('[data-w]').innerHTML=w.list.map(x=>`<div>${esc(x)}</div>`).join('');
  const rows=sim(+o.amount,+o.rate,+o.rrate,+o.redito,+o.term,firstDue()),t=totals(rows);
  card.querySelector('[data-sim]').innerHTML=rows.length?`Cuota ${+o.redito?`${RD(rows[0].installment)} los primeros ${o.redito} meses y luego `:''}${RD(t.max)} · total ${RD0(t.tot)} · intereses ${RD0(t.int)} · entrega ${RD0(o.amount-o.fee-w.payoff)}`:'Revise plazo y meses de rédito.';
- card.querySelector('[data-act=approve]').hidden=!!w.list.length;card.querySelector('[data-act=override]').hidden=!w.list.length}
+ const dir=S.role=='direccion';card.querySelector('[data-act=approve]').hidden=!!w.list.length;card.querySelector('[data-act=override]').hidden=!w.list.length||!dir;if(w.list.length&&!dir)card.querySelector('[data-w]').innerHTML+='<div><b>Fuera de las reglas: solo Dirección puede aprobarla como excepción. Ajuste monto o plazo, o pásesela a Edwin.</b></div>'}
 const readF=card=>{modSync(card,'data-f');return applyMod(Object.fromEntries([...card.querySelectorAll('[data-f]')].map(i=>[i.dataset.f,i.value])))};
-VIEWS['direccion:desembolsos']=async()=>{const ls=(await api().loans()).filter(l=>['pendiente_firma','pendiente_desembolso'].includes(l.status));
+VIEWS['gestor:desembolsos']=VIEWS['direccion:desembolsos']=async()=>{const ls=(await api().loans()).filter(l=>['pendiente_firma','pendiente_desembolso'].includes(l.status));
  if(!ls.length)return '<div class="card empty">No hay desembolsos pendientes.</div>';
  return ls.map(l=>`<div class="card" style="margin-bottom:14px"><div class="row sb"><h3>#${l.code} · ${esc(l.emp)}</h3>${pill(l.status)}</div>
  <dl class="dl" style="margin:10px 0"><dt>Monto</dt><dd>${RD(l.principal)}</dd><dt>Gastos de cierre</dt><dd>${RD(l.closing_fee)}</dd>${+l.payoff_previous?`<dt>Cancela préstamo anterior</dt><dd>${RD(l.payoff_previous)}</dd>`:''}<dt>A depositar</dt><dd><b>${RD(l.net_disbursed)}</b></dd><dt>Contrato y pagaré</dt><dd>${l.contract_signed?'<span class="pill ok">Firmados</span>':'<span class="pill b">Sin firmar</span>'}</dd></dl>
- <div class="f2"><label>Referencia de la transferencia<input id="dref${l.id}"></label>${l.contract_signed?'':`<label>Motivo de la excepción<input id="dwhy${l.id}" placeholder="Obligatorio para desembolsar sin firma"></label>`}</div>
- <button class="btn" style="margin-top:10px" data-act="disburse" data-id="${l.id}">${l.contract_signed?'Registrar desembolso':'Desembolsar con excepción'}</button>
- ${l.contract_signed?'':'<p class="mute">La excepción queda registrada con su nombre, la fecha y el motivo.</p>'}</div>`).join('')};
+ <div class="f2"><label>Referencia de la transferencia<input id="dref${l.id}"></label>${l.contract_signed||S.role!='direccion'?'':`<label>Motivo de la excepción<input id="dwhy${l.id}" placeholder="Obligatorio para desembolsar sin firma"></label>`}</div>
+ ${!l.contract_signed&&S.role!='direccion'?'<p class="mute" style="margin-top:10px">Falta subir el contrato y el pagaré firmados en Bandeja. Sin firma solo Dirección puede desembolsar como excepción.</p>':`<button class="btn" style="margin-top:10px" data-act="disburse" data-id="${l.id}">${l.contract_signed?'Registrar desembolso y activar':'Desembolsar con excepción'}</button>`}
+ ${l.contract_signed||S.role!='direccion'?'':'<p class="mute">La excepción queda registrada con su nombre, la fecha y el motivo.</p>'}</div>`).join('')};
 VIEWS['direccion:credito']=async()=>{const ov=await api().overview();
  return `<details class="card" style="margin-bottom:14px"${ov.length?'':' open'}><summary style="font:700 16px Archivo,sans-serif;cursor:pointer">Agregar empleado que no está en Odoo</summary>
  <p class="mute">Para quien trabaja con el grupo y cobra, pero no está en Odoo, por ejemplo extranjeros sin TSS. Queda activo en OPA con su sueldo y fecha de ingreso.</p>
@@ -1172,7 +1176,8 @@ document.addEventListener('click',async e=>{if(e.target.classList?.contains('mod
  if(a=='balok')return run(()=>A.confirmBal(id,true,null),'Gracias, su balance quedó confirmado');
  if(a=='balno')return ask('No reconozco este préstamo','Explique qué no coincide',v=>run(()=>A.confirmBal(id,false,v),'Reporte enviado a Dirección'),true);
  if(a=='cancelreq')return run(()=>A.cancel(id),'Solicitud cancelada');
- if(a=='review'){const c=document.querySelector(`[data-rv="${id}"]`),o=qRead(c);return run(()=>A.review(id,$('rv'+id).value,o),'Solicitud validada y enviada a Dirección')}
+ if(a=='review'){const c=document.querySelector(`[data-rv="${id}"]`),o=qRead(c);return run(()=>A.review(id,$('rv'+id).value,o),'Solicitud validada. Apruébela en Por aprobar.')}
+ if(a=='forreq'){const f=$('quoteform'),o=qRead(f);o.emp=$('qemp').value;o.fee=$('qfee').value;o.purpose=$('qmsg').value;if(!o.emp)return toast('Elija el empleado',1);try{await A.createFor(o);toast('Solicitud registrada. Revísela y apruébela aquí.');S.tab='decidir';return render()}catch(er){return toast(er.message,1)}}
  if(a=='qaccept')return run(()=>A.respondQuote(id,true),'Presupuesto aceptado. Pasa a Dirección para su aprobación.');
  if(a=='qdecline')return run(()=>A.respondQuote(id,false),'Presupuesto declinado');
  if(a=='qcalc'){S.prefill={a:t.dataset.a,t:t.dataset.t,m:t.dataset.m};S.view='prestamos';S.tab='solicitar';return render()}
