@@ -50,7 +50,7 @@ button{cursor:pointer}
   <button class="chip" data-role="empleado">Empleado</button>
   <button class="chip" data-role="gestor">Gestora de préstamos</button>
   <button class="chip" data-role="direccion">Dirección</button>
-  <button class="chip" data-role="nomina">Nómina</button>
+  <button class="chip" data-role="nomina">Nómina</button><button class="chip" data-role="gerente">Gerente</button>
   <small>Demostración con datos de ejemplo</small>
 </div>
 
@@ -228,6 +228,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 @media (max-width:560px){.appgrid{grid-template-columns:1fr 1fr;gap:10px;grid-auto-rows:auto}.apptile{min-height:0;padding:14px}.appic{width:40px;height:40px;margin-bottom:4px}.apptile b{font-size:15px}.appdesc{font-size:12.5px}.apptile em{top:10px;right:10px;font-size:10.5px}.homekpis{grid-template-columns:1fr 1fr}.hk{padding:12px 14px}}
 .themebtn{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--mut);background:var(--soft)}.themebtn:hover{color:var(--ink)}
 td.nw,.nw{white-space:nowrap}
+label.ck{display:flex;flex-direction:row;align-items:center;gap:10px;font-weight:400;min-height:44px}label.ck input{width:20px;height:20px;margin:0;flex:none}
 .linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:0}
 .memlist{display:grid;gap:6px 14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));max-height:240px;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:12px}
 .f3{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
@@ -300,12 +301,12 @@ const firstDue=()=>{const d=new Date();return iso(new Date(d.getFullYear(),d.get
 
 // ---------- Estado ----------
 const S={mode:null,role:null,view:'inicio',tab:null,me:null,roles:[],settings:null,detail:null,notes:[]};
-const MODULES=[['inicio','Inicio',1],['prestamos','Credit Link',1],['gastos','Gastos y cajas chicas',1],['vacaciones','Vacaciones y permisos'],['volantes','Volantes de nómina'],['nomina','Nómina y horas extras'],['alimentacion','Alimentación'],['combustible','Combustible'],['activos','Equipos y activos']];
+const MODULES=[['inicio','Inicio',1],['prestamos','Credit Link',1],['gastos','Gastos y cajas chicas',1],['vacaciones','Vacaciones y permisos'],['volantes','Volantes de nómina'],['nomina','Nómina y horas extras',1],['alimentacion','Alimentación'],['combustible','Combustible'],['activos','Equipos y activos']];
 const SOON={cajas_chicas:'Cada caja con monto fijo y custodio. Gastos con foto del comprobante, validación de NCF y e-CF, arqueo antes de cada reposición y aprobación electrónica.',vacaciones:'Días disponibles según Odoo, solicitud desde el teléfono, aprobación del supervisor y registro automático en Odoo.',volantes:'Nómina sube su archivo cada quincena; cada empleado recibe aquí su volante y un aviso.',nomina:'Sesión de nómina para Dirección: horas extras calculadas, incidencias y enlace gradual con contabilidad.',alimentacion:'Aporte mensual, consumo y saldo del subsidio de almuerzo, conectado a la plataforma de pedidos.',combustible:'Solicitud de combustible y subida del comprobante con una foto.',activos:'Equipos y activos fijos asignados a cada persona, con su acta de entrega.',gastos:'Subida de gastos escaneando el comprobante con la cámara del teléfono.'};
 const ICO={inicio:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',prestamos:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',cajas_chicas:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>',vacaciones:'<path d="M12 3v18M5 9c0-3.3 3.1-6 7-6s7 2.7 7 6z"/><path d="M8 21h8"/>',volantes:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',nomina:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',alimentacion:'<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M17 3c-2 2-2 6 0 8v10"/>',combustible:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3M7 8h4"/>',activos:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',gastos:'<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg>`;
 const ring=(pct,label)=>{const r=52,c=2*Math.PI*r,v=Math.max(0,Math.min(1,pct));return `<svg class="ring" viewBox="0 0 128 128" role="img" aria-label="${Math.round(v*100)}% pagado"><circle cx="64" cy="64" r="${r}" fill="none" stroke="#ffffff33" stroke-width="14"/><circle cx="64" cy="64" r="${r}" fill="none" stroke="#F47230" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(c*v).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 64 64)"/><text x="64" y="62" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="700" font-size="24">${Math.round(v*100)}%</text><text x="64" y="82" text-anchor="middle" fill="#d7eefa" font-family="Archivo" font-size="12">${label}</text></svg>`};
-const ROLE_LABEL={empleado:'Empleado',gestor:'Gestora de préstamos',direccion:'Dirección',nomina:'Nómina'};
+const ROLE_LABEL={empleado:'Empleado',gestor:'Gestora de préstamos',direccion:'Dirección',nomina:'Nómina',gerente:'Gerente'};
 
 // ---------- Datos de demostración ----------
 function demoDB(){
@@ -355,7 +356,7 @@ const bal=(D,lid)=>r2(D.sched.filter(s=>s.loan_id==lid&&s.status!='anulada').red
 let D=null;
 const emp=id=>D.emps.find(e=>e.id==id)||{};
 const decorate=l=>({...l,emp:emp(l.employee_id).full_name,company:emp(l.employee_id).company,balance:bal(D,l.id)});
-const demoMe=()=>({empleado:'e1',gestor:null,direccion:null,nomina:null})[S.role];
+const demoMe=()=>({empleado:'e1',gestor:null,direccion:null,nomina:null,gerente:'e2'})[S.role];
 const demoApi={
  async settings(){return D.settings},
  async saveSettings(o){Object.assign(D.settings,o)},
@@ -511,6 +512,194 @@ const TABS={empleado:[['mi','Mi préstamo'],['solicitar','Solicitar'],['historia
  direccion:[['panel','Panel'],['etapas','Etapas'],['decidir','Por decidir'],['ofertas','Ofertas'],['presupuesto','Calculadora'],['desembolsos','Desembolsos'],['credito','Crédito por empleado'],['cartera','Cartera'],['cobro','Cobros'],['reportes','Reportes'],['parametros','Parámetros']],
  nomina:[['cobro','Cobros y pagos']]};
 
+// ---------- Nómina y horas extras ----------
+const OT_EST={borrador:['Borrador',''],sometida:['En revisión','w'],aprobada:['Aprobada','ok'],devuelta:['Devuelta','b'],pagada:['Pagada','ok']};
+const otpill=s=>{const[t,c]=OT_EST[s]||[s,''];return `<span class="pill ${c}">${esc(t)}</span>`};
+const MESF=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const isMgr=()=>S.mode=='demo'?S.role=='gerente':(S.roles||[]).includes('horas_extras');
+const isNom=()=>S.role=='direccion'||(S.mode=='demo'?S.role=='nomina':(S.roles||[]).includes('nomina'));
+const canTeam=()=>S.role=='direccion'||(S.mode!='demo'&&(S.roles||[]).includes('rrhh'));
+const qPeriod=(d=today())=>+d.slice(8,10)<=15?d.slice(0,8)+'01':d.slice(0,8)+'16';
+const qPrev=p=>{if(p.slice(8)=='16')return p.slice(0,8)+'01';const d=pd(p);d.setDate(0);return iso(d).slice(0,8)+'16'};
+const qLabel=p=>{const d=pd(p),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return p.slice(8)=='01'?`1 al 15 de ${MESF[d.getMonth()]} ${d.getFullYear()}`:`16 al ${last} de ${MESF[d.getMonth()]} ${d.getFullYear()}`};
+const hm=t=>String(t||'').slice(0,5);
+const longDate=s=>{const d=pd(s);return d?`${d.getDate()} de ${MESF[d.getMonth()]} de ${d.getFullYear()}`:''};
+const COMPANY_DOC={1:{name:'Punto Do Technologies, S.R.L.',brand:'Aurora Technologies',rnc:'1-01-85324-7'},2:{name:'Ecotrade, S.R.L.',brand:'Celeste Motors',rnc:'1-30-56706-9'},3:{name:'Celeste Mobility Group',brand:'Celeste Mobility Group',rnc:''},4:{name:'Celeste Colonial Café, S.R.L.',brand:'Celeste Colonial',rnc:''}};
+const DEMO_CO={Aurora:1,Celeste:2,'Celeste Colonial':4};
+
+// Cálculo según el Código de Trabajo (Ley 16-92): 44 h semanales; de 44 a 68 h, +35%; más de 68 h, +100%;
+// nocturno (9:00 p. m. a 7:00 a. m.) +15% sobre la hora; feriado o día de descanso, +100%. Hora = salario ÷ 23.83 ÷ 8.
+function otSplit(start,end){let s=+start.slice(0,2)+(+start.slice(3,5))/60,e=+end.slice(0,2)+(+end.slice(3,5))/60;if(e<=s)e+=24;
+ const h=r2(e-s),n=Math.max(0,Math.min(e,24)-Math.max(s,21))+Math.max(0,Math.min(e,7)-s)+Math.max(0,Math.min(e,31)-Math.max(s,24));return{h,n:r2(Math.min(n,h))}}
+function otDemoRecalc(list,empId,salary){const rate=salary?salary/23.83/8:0,wk=d=>{const x=pd(d),dw=(x.getDay()+6)%7;x.setDate(x.getDate()-dw);return iso(x)};
+ const mine=list.filter(o=>o.employee_id==empId&&!['anulada','devuelta'].includes(o.status)).sort((a,b)=>(a.work_date+a.start_time).localeCompare(b.work_date+b.start_time));const cum={};
+ mine.forEach(o=>{const{h,n}=otSplit(o.start_time,o.end_time),w=wk(o.work_date);let a35=0,a100=0,ar=0;if(o.rest_day)ar=h;else{a35=Math.min(h,Math.max(0,24-(cum[w]||0)));a100=h-a35;cum[w]=(cum[w]||0)+h}
+  const fl=[];if(!salary)fl.push('Sin salario registrado');if(a100>0)fl.push('Pasa de 68 horas en la semana (se paga al 100%)');if(h>8)fl.push('Más de 8 horas extra en un día');
+  if(mine.some(x=>x!==o&&x.work_date==o.work_date&&x.start_time<o.end_time&&o.start_time<x.end_time))fl.push('Se cruza con otra entrada del mismo día');
+  Object.assign(o,{hours:h,night_hours:n,h35:r2(a35),h100:r2(a100),hrest:r2(ar),hourly_rate:r2(rate),flags:fl,amount:r2(rate*(1+0.15*(h?n/h:0))*(a35*1.35+a100*2+ar*2))})})}
+function otApi(){
+ if(S.mode!='demo'){const R=async(f,a)=>chk(await sb.rpc(f,a));return{
+  team:()=>R('ot_team'),list:p=>R('ot_list',{p_period:p}),
+  save:o=>R('ot_save',{p_id:o.id||null,p_employee:o.emp,p_date:o.date,p_start:o.start,p_end:o.end,p_rest:!!o.rest,p_reason:o.reason}),
+  cancel:id=>R('ot_cancel',{p_id:id}),submit:ids=>R('ot_submit',{p_ids:ids}),review:(ids,ok,n)=>R('ot_review',{p_ids:ids,p_approve:ok,p_note:n||null}),
+  paid:(p,ref)=>R('ot_mark_paid',{p_period:p,p_ref:ref}),dir:()=>R('team_directory'),setTeam:(e,m,d)=>R('set_employee_team',{p_emp:e,p_manager:m||null,p_department:d||null}),
+  card:e=>R('employee_card',{p_emp:e}),logDoc:(k,e,d)=>R('hr_log_document',{p_kind:k,p_emp:e,p_data:d}),docs:()=>R('hr_documents_list'),
+  closeReq:(e,d,r,n)=>R('hr_request_close',{p_emp:e,p_date:d,p_reason:r,p_notes:n||null}),reqs:()=>R('hr_requests_list'),reqDone:(id,ref)=>R('hr_request_done',{p_id:id,p_ref:ref})}}
+ const X=D.ot||(D.ot={list:[],seq:0,docs:[],reqs:[],team:{}});const E=id=>D.emps.find(e=>e.id==id)||{};
+ const coOf=e=>DEMO_CO[e.company]||1;const teamIds=()=>D.emps.filter(e=>e.company=='Aurora').map(e=>e.id);
+ if(!X.seeded){X.seeded=1;D.emps.forEach(e=>{X.team[e.id]=X.team[e.id]||{dept:e.company=='Aurora'?'Precintos':'Departamento Técnico',mgr:null}});
+  const t=teamIds(),p=qPeriod(),d0=pd(p);const add=(e,day,s,en,rest,r,st)=>{const d=new Date(d0);d.setDate(d0.getDate()+day);if(iso(d)>today())d.setTime(pd(today()).getTime());X.list.push({id:'ot'+(++X.seq),code:X.seq,employee_id:e,work_date:iso(d),start_time:s,end_time:en,rest_day:rest,reason:r,status:st,created_by:'gerente',period_start:p})};
+  if(t[0]){add(t[0],0,'17:00','21:00',false,'Instalación de flota urgente','sometida');add(t[0],1,'18:00','23:30',false,'Colocación de precintos en Caucedo','sometida')}
+  if(t[1]){add(t[1],2,'17:00','20:00',false,'Revisión de equipos','borrador')}
+  [...new Set(X.list.map(o=>o.employee_id))].forEach(id=>otDemoRecalc(X.list,id,E(id).salary))}
+ const view=o=>{const e=E(o.employee_id);return{...o,employee:e.full_name,company:e.company,department:X.team[o.employee_id]?.dept}};
+ return{
+  team:async()=>(isNom()?D.emps:D.emps.filter(e=>teamIds().includes(e.id))).map(e=>({id:e.id,full_name:e.full_name,company:e.company,company_id:coOf(e),department:X.team[e.id]?.dept,job_title:e.job_title})),
+  list:async p=>X.list.filter(o=>o.status!='anulada'&&(!p||o.period_start==p)).map(view).sort((a,b)=>(a.employee||'').localeCompare(b.employee||'')||a.work_date.localeCompare(b.work_date)),
+  save:async o=>{if(!o.reason?.trim())throw Error('Indique el motivo');if(o.start==o.end)throw Error('La hora de salida debe ser distinta de la de entrada');if(o.date>today())throw Error('No se cargan horas de días que no han pasado');
+   let x=o.id&&X.list.find(y=>y.id==o.id);if(x){if(!['borrador','devuelta'].includes(x.status))throw Error('Solo se editan entradas en borrador o devueltas');Object.assign(x,{employee_id:o.emp,work_date:o.date,start_time:o.start,end_time:o.end,rest_day:!!o.rest,reason:o.reason,period_start:qPeriod(o.date),status:'borrador'})}
+   else{x={id:'ot'+(++X.seq),code:X.seq,employee_id:o.emp,work_date:o.date,start_time:o.start,end_time:o.end,rest_day:!!o.rest,reason:o.reason,status:'borrador',created_by:'gerente',period_start:qPeriod(o.date)};X.list.push(x)}
+   otDemoRecalc(X.list,o.emp,E(o.emp).salary);return x.id},
+  cancel:async id=>{const x=X.list.find(y=>y.id==id);x.status='anulada';otDemoRecalc(X.list,x.employee_id,E(x.employee_id).salary)},
+  submit:async ids=>{let n=0;X.list.forEach(o=>{if(ids.includes(o.id)&&['borrador','devuelta'].includes(o.status)){o.status='sometida';n++}});return n},
+  review:async(ids,ok,note)=>{if(!ok&&!note?.trim())throw Error('Indique por qué se devuelve');let n=0;X.list.forEach(o=>{if(ids.includes(o.id)&&o.status=='sometida'){o.status=ok?'aprobada':'devuelta';o.review_note=note;n++}});
+   [...new Set(X.list.filter(o=>ids.includes(o.id)).map(o=>o.employee_id))].forEach(id=>otDemoRecalc(X.list,id,E(id).salary));return n},
+  paid:async(p,ref)=>{let n=0;X.list.forEach(o=>{if(o.period_start==p&&o.status=='aprobada'){o.status='pagada';o.paid_ref=ref;n++}});return n},
+  dir:async()=>D.emps.map(e=>({id:e.id,full_name:e.full_name,company:e.company,company_id:coOf(e),department:X.team[e.id]?.dept,job_title:e.job_title,manager_id:X.team[e.id]?.mgr,manager:E(X.team[e.id]?.mgr).full_name,has_access:true})),
+  setTeam:async(e,m,d)=>{if(e==m)throw Error('Un empleado no puede ser su propio gerente');X.team[e]={mgr:m||null,dept:d||null}},
+  card:async id=>{const e=E(id);return{id,full_name:e.full_name,cedula:'001-0000000-0',job_title:e.job_title,department:X.team[id]?.dept,hire_date:e.hire_date,company_id:coOf(e),company:COMPANY_DOC[coOf(e)].name,salary:e.salary}},
+  logDoc:async(k,e,d)=>{X.docs.unshift({code:X.docs.length+1,kind:k,employee:E(e).full_name,created_by:'demo',created_at:new Date().toISOString(),data:d});return X.docs.length},
+  docs:async()=>X.docs,
+  closeReq:async(e,d,r,n)=>{if(!r)throw Error('Indique el motivo de salida');if(X.reqs.some(q=>q.emp==e&&q.status=='pendiente'))throw Error('Ya hay un cierre de contrato pendiente para este empleado');X.reqs.unshift({id:'q'+(X.reqs.length+1),code:X.reqs.length+1,emp:e,employee:E(e).full_name,company:E(e).company,effective_date:d,reason:r,notes:n,status:'pendiente',created_by:'demo',created_at:new Date().toISOString()});return X.reqs.length},
+  reqs:async()=>X.reqs,reqDone:async(id,ref)=>{const q=X.reqs.find(x=>x.id==id);q.status='hecho';q.done_ref=ref}}}
+
+function nTabs(){const t=[];if(isNom())t.push(['revisar','Por revisar'],['quincena','Quincena']);if(isNom()||isMgr())t.push(['cargar','Cargar horas']);if(isMgr()&&!isNom())t.push(['mias','Mis envíos']);
+ if(isNom()||canTeam())t.push(['equipos','Equipos']);if(isNom())t.push(['cartas','Cartas'],['cierres','Cierres de contrato']);if(!t.length)t.push(['propias','Mis horas extras']);return t}
+async function renderNomina(){const m=$('main'),tabs=nTabs();if(!tabs.some(t=>t[0]==S.ntab))S.ntab=tabs[0][0];let cnt={};
+ if(isNom()){try{const l=await otApi().list(null);cnt.revisar=l.filter(o=>o.status=='sometida').length}catch(e){}}
+ const sub=isNom()?'Horas extras que cargan los gerentes, calculadas según el Código de Trabajo. Revise, apruebe y páguelas en la quincena.':isMgr()?'Cargue las horas extras de su equipo. OPA las calcula y nómina las revisa para pagarlas en la quincena.':'Sus horas extras cargadas por su gerente y su estado de pago.';
+ m.innerHTML=`<div class="ph"><div><h1>Nómina y horas extras</h1><p>${sub}</p></div></div>
+ <div class="tabs">${tabs.map(([k,t])=>`<button data-ntab="${k}" class="${S.ntab==k?'on':''}">${t}${cnt[k]?`<i>${cnt[k]}</i>`:''}</button>`).join('')}</div><div id="nbody"><div class="empty">Cargando…</div></div>`;
+ try{$('nbody').innerHTML=await NV[S.ntab]()}catch(e){$('nbody').innerHTML=`<div class="msg e">${esc(e.message)}</div>`}}
+const NV={};
+const otRows=(l,{sel=false,money=true,edit=false}={})=>l.length?`<div class="scroll"><table class="stack"><thead><tr>${sel?'<th></th>':''}<th>Empleado</th><th>Fecha</th><th>Horario</th><th class="n">Horas</th><th class="n">Nocturnas</th><th>Recargo</th>${money?'<th class="n">Monto</th>':''}<th>Estado</th><th>Motivo y alertas</th>${edit?'<th></th>':''}</tr></thead><tbody>
+ ${l.map(o=>`<tr>${sel?`<td><input type="checkbox" data-otsel="${o.id}" ${o.status=='sometida'||o.status=='borrador'||o.status=='devuelta'?'checked':''}></td>`:''}<td><b>${esc(o.employee)}</b><br><span class="mute">${esc(o.company||'')}${o.department?' · '+esc(o.department):''}</span></td>
+ <td class="nw">${fd(o.work_date)}</td><td class="nw">${hm(o.start_time)} a ${hm(o.end_time)}</td><td class="n">${(+o.hours).toFixed(2)}</td><td class="n">${+o.night_hours?(+o.night_hours).toFixed(2):'—'}</td>
+ <td class="nw">${o.rest_day?'Feriado o descanso: 100%':[+o.h35?`${(+o.h35).toFixed(2)} h al 35%`:'',+o.h100?`${(+o.h100).toFixed(2)} h al 100%`:''].filter(Boolean).join('<br>')}</td>${money?`<td class="n"><b>${RD(o.amount)}</b></td>`:''}
+ <td>${otpill(o.status)}</td><td>${esc(o.reason)}${(o.flags||[]).length?`<br>${o.flags.map(f=>`<span class="pill b" style="margin-top:4px">${esc(f)}</span>`).join(' ')}`:''}${o.review_note&&o.status=='devuelta'?`<br><span class="mute">Nómina: ${esc(o.review_note)}</span>`:''}</td>
+ ${edit?`<td class="nw">${['borrador','devuelta'].includes(o.status)?`<button class="btn g s" data-otedit="${o.id}">Editar</button> <button class="btn g s" data-otcancel="${o.id}">Anular</button>`:''}</td>`:''}</tr>`).join('')}</tbody></table></div>`:'<p class="mute">No hay horas extras en esta vista.</p>';
+
+NV.cargar=async()=>{const A=otApi(),team=await A.team(),p=qPeriod(),l=(await A.list(p)).filter(o=>team.some(t=>t.id==o.employee_id));const open=l.filter(o=>['borrador','devuelta'].includes(o.status));
+ return `<div class="card"><h3>Cargar horas extras</h3>${team.length?`<form id="otform"><input type="hidden" id="otid"><div class="f3">
+ <label>Empleado<select id="otemp" required><option value="">Elija…</option>${team.map(t=>`<option value="${t.id}">${esc(t.full_name)}${t.department?' · '+esc(t.department):''}</option>`).join('')}</select></label>
+ <label>Fecha<input type="date" id="otdate" value="${today()}" max="${today()}" required></label><label>Entrada<input type="time" id="otstart" value="17:00" required></label><label>Salida<input type="time" id="otend" value="20:00" required></label>
+ <label class="ck" style="align-self:end"><input type="checkbox" id="otrest"> Feriado o día de descanso</label></div>
+ <label>Motivo<input id="otreason" required placeholder="Qué se hizo y por qué hizo falta quedarse"></label><div class="mute" id="otprev" style="margin:6px 0"></div>
+ <div class="row"><button class="btn">Guardar</button><button class="btn g" type="button" data-otclear hidden id="otclear">Cancelar edición</button></div></form>
+ <p class="mute" style="margin:8px 0 0">Ponga solo las horas después de su jornada normal. Si cruza la medianoche, OPA lo entiende. Las horas de 9:00 p. m. a 7:00 a. m. llevan 15% más.</p>`:'<p class="mute">No tiene empleados asignados. Pida a Dirección que le asigne su equipo en Equipos.</p>'}</div>
+ <div class="card" style="margin-top:14px"><div class="row sb"><h3>Quincena del ${qLabel(p)}</h3>${open.length?`<button class="btn" data-otsubmit>Someter a nómina (${open.length})</button>`:''}</div>${otRows(l,{sel:open.length>0,money:isNom(),edit:true})}</div>`};
+NV.mias=async()=>{const l=await otApi().list(null);return `<div class="card"><h3>Todo lo que ha cargado</h3>${otRows(l,{money:false})}</div>`};
+NV.propias=async()=>{const l=await otApi().list(null);return `<div class="card"><h3>Mis horas extras</h3>${otRows(l,{money:true})}</div>`};
+NV.revisar=async()=>{const l=(await otApi().list(null)).filter(o=>o.status=='sometida');const tot=l.reduce((a,o)=>a+ +o.amount,0);
+ return `<div class="card"><div class="row sb"><h3>Horas extras por revisar</h3><span>${l.length} entradas · <b>${RD(tot)}</b></span></div>${otRows(l,{sel:true})}
+ ${l.length?`<div class="row" style="margin-top:12px"><input id="otnote" placeholder="Nota para el gerente (obligatoria si devuelve)" style="flex:1"><button class="btn" data-otreview="1">Aprobar para pago</button><button class="btn g" data-otreview="0">Devolver</button></div>`:''}</div>`};
+NV.quincena=async()=>{const p=S.otp||qPeriod(),l=(await otApi().list(p)).filter(o=>['aprobada','pagada'].includes(o.status));const by={};l.forEach(o=>{const k=o.company||'—';(by[k]=by[k]||[]).push(o)});
+ const ap=l.filter(o=>o.status=='aprobada'),opts=[qPeriod(),qPrev(qPeriod()),qPrev(qPrev(qPeriod()))];
+ return `<div class="row" style="margin-bottom:12px">${opts.map(o=>`<button class="chip ${o==p?'on':''}" data-otp="${o}">${qLabel(o)}</button>`).join('')}</div>
+ <div class="card"><div class="row sb"><h3>Relación de horas extras · ${qLabel(p)}</h3><div class="row"><button class="btn g s" data-otxl="${p}">Exportar a Excel</button></div></div>
+ ${Object.keys(by).length?Object.entries(by).map(([co,rows])=>{const per={};rows.forEach(o=>{const k=o.employee_id;per[k]=per[k]||{n:o.employee,h:0,a:0,st:new Set()};per[k].h+=+o.hours;per[k].a+=+o.amount;per[k].st.add(o.status)});
+  return `<h4 style="margin:14px 0 6px">${esc(co)}</h4><table><thead><tr><th>Empleado</th><th class="n">Horas</th><th class="n">Monto</th><th>Estado</th></tr></thead><tbody>${Object.values(per).map(x=>`<tr><td>${esc(x.n)}</td><td class="n">${x.h.toFixed(2)}</td><td class="n">${RD(x.a)}</td><td>${[...x.st].map(otpill).join(' ')}</td></tr>`).join('')}
+  <tr><td><b>Total ${esc(co)}</b></td><td class="n"><b>${rows.reduce((a,o)=>a+ +o.hours,0).toFixed(2)}</b></td><td class="n"><b>${RD(rows.reduce((a,o)=>a+ +o.amount,0))}</b></td><td></td></tr></tbody></table>`}).join(''):'<p class="mute">No hay horas extras aprobadas en esta quincena.</p>'}
+ ${ap.length?`<div class="row" style="margin-top:14px"><input id="otref" placeholder="Referencia del pago de nómina" style="flex:1"><button class="btn" data-otpaid="${p}">Marcar ${ap.length} como pagadas</button></div>`:''}</div>`};
+NV.equipos=async()=>{const d=await otApi().dir(),edit=canTeam(),mgrs=d.map(e=>`<option value="${e.id}">${esc(e.full_name)}</option>`).join(''),depts=[...new Set(d.map(e=>e.department).filter(Boolean))].sort();
+ return `<div class="card"><h3>Equipos</h3><p class="mute">Cada gerente ve y carga horas solo de las personas que tienen su nombre como gerente. Nómina ve a todos.${edit?'':' Solo Dirección cambia estas asignaciones.'}</p>
+ <datalist id="deptlist">${depts.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+ <div class="scroll"><table class="stack"><thead><tr><th>Empleado</th><th>Empresa</th><th>Departamento</th><th>Gerente</th>${edit?'<th></th>':''}</tr></thead><tbody>
+ ${d.map(e=>`<tr><td><b>${esc(e.full_name)}</b><br><span class="mute">${esc(e.job_title||'')}</span></td><td>${esc(e.company||'')}</td>
+ <td>${edit?`<input list="deptlist" data-tdept="${e.id}" value="${esc(e.department||'')}">`:esc(e.department||'—')}</td>
+ <td>${edit?`<select data-tmgr="${e.id}"><option value="">Sin gerente</option>${mgrs.replace(`value="${e.manager_id}"`,`value="${e.manager_id}" selected`)}</select>`:esc(e.manager||'—')}</td>
+ ${edit?`<td><button class="btn g s" data-tsave="${e.id}">Guardar</button></td>`:''}</tr>`).join('')}</tbody></table></div></div>`};
+NV.cartas=async()=>{const t=await otApi().dir(),docs=await otApi().docs();const opt=t.map(e=>`<option value="${e.id}">${esc(e.full_name)} · ${esc(e.company||'')}</option>`).join('');
+ const k=S.ckind||'vacaciones';
+ return `<div class="row" style="margin-bottom:12px"><button class="chip ${k=='vacaciones'?'on':''}" data-ckind="vacaciones">Carta de vacaciones</button><button class="chip ${k=='descargo'?'on':''}" data-ckind="descargo">Carta de descargo de vendedor</button></div>
+ <div class="card">${k=='vacaciones'?`<h3>Carta de vacaciones</h3><form id="cvform"><div class="f3"><label>Empleado<select id="cvemp" required><option value="">Elija…</option>${opt}</select></label>
+ <label>Desde<input type="date" id="cvfrom" required></label><label>Hasta<input type="date" id="cvto" required></label><label>Se reintegra el<input type="date" id="cvback" required></label>
+ <label>Días laborables que toma<input type="number" id="cvdays" min="1" required></label><label>Año de servicio que corresponde<input id="cvperiod" placeholder="Ej.: 2025-2026"></label></div>
+ <div class="mute" id="cvinfo" style="margin:6px 0"></div><button class="btn">Generar carta</button></form>`
+ :`<h3>Carta de descargo de vendedor</h3><form id="cdform"><div class="f3"><label>Vendedor<select id="cdemp" required><option value="">Elija…</option>${opt}</select></label>
+ <label>Fecha de salida<input type="date" id="cddate" value="${today()}" required></label><label>Motivo<select id="cdwhy"><option>Renuncia</option><option>Desahucio</option><option>Mutuo acuerdo</option><option>Término de contrato</option><option>Despido</option></select></label></div>
+ <p style="margin:10px 0 4px"><b>Entregó a la empresa</b></p><div class="f2">${['Cartera de clientes y prospectos','Unidades de exhibición y muestrario','Equipos asignados (teléfono, computadora, tableta)','Documentos, contratos y expedientes de clientes','Llaves, carnet y uniformes','Dinero, cheques o depósitos recibidos de clientes'].map((x,i)=>`<label class="ck"><input type="checkbox" data-cditem="${esc(x)}" checked> ${esc(x)}</label>`).join('')}</div>
+ <label>Pendientes o excepciones<input id="cdpend" placeholder="Ej.: queda pendiente devolver el cargador de la laptop"></label><label>Comisiones pendientes de pago (RD$)<input type="number" id="cdcom" step="0.01" min="0" value="0"></label>
+ <button class="btn" style="margin-top:8px">Generar carta</button></form>`}
+ <p class="mute" style="margin:8px 0 0">Modelo de OPA. Se sustituye por el formato de nómina cuando Yubelka lo envíe.</p></div>
+ <div class="card" style="margin-top:14px"><h3>Cartas generadas</h3>${docs.length?`<table><thead><tr><th>#</th><th>Tipo</th><th>Empleado</th><th>Fecha</th><th>Por</th></tr></thead><tbody>${docs.map(d=>`<tr><td>${d.code}</td><td>${d.kind=='vacaciones'?'Vacaciones':'Descargo'}</td><td>${esc(d.employee)}</td><td>${fd(String(d.created_at).slice(0,10))}</td><td>${esc(d.created_by)}</td></tr>`).join('')}</tbody></table>`:'<p class="mute">Todavía no se ha generado ninguna.</p>'}</div>`};
+NV.cierres=async()=>{const t=await otApi().dir(),q=await otApi().reqs();
+ return `<div class="card"><h3>Solicitar cierre de contrato en Odoo</h3><form id="crform"><div class="f3"><label>Empleado<select id="cremp" required><option value="">Elija…</option>${t.map(e=>`<option value="${e.id}">${esc(e.full_name)} · ${esc(e.company||'')}</option>`).join('')}</select></label>
+ <label>Último día de trabajo<input type="date" id="crdate" value="${today()}" required></label><label>Motivo<select id="crwhy"><option>Renuncia</option><option>Desahucio</option><option>Despido</option><option>Mutuo acuerdo</option><option>Término de contrato</option><option>Fallecimiento</option></select></label></div>
+ <label>Notas para el cierre<input id="crnotes" placeholder="Prestaciones, préstamos pendientes, equipos por devolver…"></label><button class="btn" style="margin-top:8px">Solicitar cierre</button></form>
+ <p class="mute" style="margin:8px 0 0">Edwin recibe el aviso. El contrato se cierra en Odoo y el empleado queda inactivo en OPA. Revise antes si tiene préstamo de Credit Link activo.</p></div>
+ <div class="card" style="margin-top:14px"><h3>Solicitudes</h3>${q.length?`<table class="stack"><thead><tr><th>#</th><th>Empleado</th><th>Salida</th><th>Motivo</th><th>Estado</th><th></th></tr></thead><tbody>${q.map(r=>`<tr><td>${r.code}</td><td>${esc(r.employee)}<br><span class="mute">${esc(r.company||'')}</span></td><td>${fd(r.effective_date)}</td><td>${esc(r.reason)}${r.notes?`<br><span class="mute">${esc(r.notes)}</span>`:''}</td>
+ <td>${r.status=='hecho'?`<span class="pill ok">Hecho</span>${r.done_ref?`<br><span class="mute">${esc(r.done_ref)}</span>`:''}`:'<span class="pill w">Pendiente</span>'}</td><td>${r.status=='pendiente'&&S.role=='direccion'?`<button class="btn g s" data-crdone="${r.id}">Marcar hecho</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="mute">No hay solicitudes.</p>'}</div>`};
+
+function vacDays(hire,ref){const a=pd(hire),b=pd(ref||today());if(!a)return null;let m=(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth());if(b.getDate()<a.getDate())m--;
+ if(m>=60)return{d:18,t:'18 días laborables (cinco años o más de servicio)'};if(m>=12)return{d:14,t:'14 días laborables (de uno a cinco años de servicio)'};
+ const prop={5:6,6:7,7:8,8:9,9:10,10:11,11:12};return m>=5?{d:prop[m],t:`${prop[m]} días proporcionales (${m} meses de servicio)`}:{d:0,t:'Menos de 5 meses de servicio: aún no le corresponden vacaciones'}}
+function letterShell(co,title,body){const c=COMPANY_DOC[co]||COMPANY_DOC[1];return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+ @page{size:letter;margin:2.2cm 2.4cm}body{font:12pt/1.55 Georgia,'Times New Roman',serif;color:#111;max-width:17cm;margin:0 auto}
+ .hd{border-bottom:2px solid #13212C;padding-bottom:10px;margin-bottom:28px}.hd b{font:700 15pt Arial,sans-serif;letter-spacing:.02em}.hd span{display:block;font:9.5pt Arial,sans-serif;color:#444}
+ h1{font:700 13pt Arial,sans-serif;text-align:center;margin:26px 0 22px;text-transform:none}p{margin:0 0 12px;text-align:justify}ul{margin:0 0 12px 18px}
+ .sig{display:flex;gap:40px;margin-top:70px}.sig div{flex:1;border-top:1px solid #111;padding-top:6px;font:10pt Arial,sans-serif}.btn{position:fixed;top:14px;right:14px;font:600 11pt Arial;padding:8px 14px;border-radius:8px;border:0;background:#2082B3;color:#fff;cursor:pointer}@media print{.btn{display:none}}
+ </style></head><body><button class="btn" onclick="print()">Imprimir o guardar PDF</button><div class="hd"><b>${esc(c.name)}</b><span>${esc(c.brand)}${c.rnc?' · RNC '+esc(c.rnc):''}</span><span>C/ Lorenzo Despradel No. 2, La Castellana, Santo Domingo, D.N. · 809-683-4149</span></div>${body}</body></html>`}
+function openLetter(html){const w=window.open('','_blank');if(!w){toast('Permita las ventanas emergentes para ver la carta',1);return}w.document.open();w.document.write(html);w.document.close()}
+function vacLetter(c,o){const v=vacDays(c.hire_date,o.from);return letterShell(c.company_id,'Carta de vacaciones',`<p>Santo Domingo, D.N., ${longDate(today())}</p>
+ <p>Señor(a)<br><b>${esc(c.full_name)}</b><br>${esc(c.job_title||'')}${c.department?' · '+esc(c.department):''}${c.cedula?'<br>Cédula '+esc(c.cedula):''}</p>
+ <h1>Concesión de vacaciones</h1>
+ <p>Por medio de la presente le informamos que la empresa le concede el disfrute de <b>${o.days} días laborables</b> de vacaciones${o.period?`, correspondientes al año de servicio ${esc(o.period)}`:''}, conforme a los artículos 177 y siguientes del Código de Trabajo.</p>
+ <p>Sus vacaciones inician el <b>${longDate(o.from)}</b> y concluyen el <b>${longDate(o.to)}</b>. Debe reintegrarse a sus labores el <b>${longDate(o.back)}</b> en su horario habitual.</p>
+ <p>Según su fecha de ingreso (${longDate(c.hire_date)}), le corresponden ${esc(v?v.t:'los días que establece la ley')}.${v&&v.d&&o.days<v.d?` Quedan pendientes ${v.d-o.days} días de este período.`:''} El pago de sus vacaciones se hará conforme a la ley, antes del inicio de su disfrute.</p>
+ <p>Le deseamos un merecido descanso.</p><p>Atentamente,</p>
+ <div class="sig"><div>Edwin A. Martínez<br>Gerente General</div><div>Recibido conforme<br>${esc(c.full_name)}<br>Fecha:</div></div>`)}
+function descargoLetter(c,o){return letterShell(c.company_id,'Carta de descargo',`<p>Santo Domingo, D.N., ${longDate(today())}</p>
+ <h1>Carta de descargo y entrega</h1>
+ <p>Por medio de la presente, <b>${esc((COMPANY_DOC[c.company_id]||COMPANY_DOC[1]).name)}</b> hace constar que el(la) señor(a) <b>${esc(c.full_name)}</b>${c.cedula?`, portador(a) de la cédula ${esc(c.cedula)}`:''}, quien laboró en la empresa como ${esc(c.job_title||'vendedor')} desde el ${longDate(c.hire_date)} hasta el <b>${longDate(o.date)}</b>, concluyó su relación de trabajo por <b>${esc(o.why.toLowerCase())}</b>.</p>
+ <p>A la fecha de su salida, el(la) señor(a) ${esc(c.full_name)} hizo entrega a la empresa de lo siguiente:</p><ul>${o.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ ${o.pend?`<p>Quedan pendientes: ${esc(o.pend)}.</p>`:'<p>No quedan pendientes de entrega a cargo del(la) vendedor(a).</p>'}
+ <p>${+o.com>0?`Quedan pendientes de pago a su favor comisiones por un monto de <b>${RD(o.com)}</b>, que se liquidarán junto con los demás valores que le correspondan.`:'No quedan comisiones pendientes de pago a su favor a la fecha de esta carta.'}</p>
+ <p>La presente se expide para descargo de ambas partes en lo que respecta a la entrega de bienes, documentos y cartera de la empresa, sin perjuicio de los derechos que la ley reconoce a cada una.</p>
+ <div class="sig"><div>Por la empresa<br>Edwin A. Martínez, Gerente General</div><div>Vendedor(a)<br>${esc(c.full_name)}<br>Fecha:</div></div>`)}
+
+async function otExcel(p){try{toast('Preparando el Excel…');await xlLibs();const l=(await otApi().list(p)).filter(o=>['aprobada','pagada'].includes(o.status));const wb=new ExcelJS.Workbook();wb.creator='OPA · Grupo Aurora Celeste';
+ const cols=[{k:'co',t:'Empresa',w:14},{k:'emp',t:'Empleado',w:32},{k:'dep',t:'Departamento',w:20},{k:'date',t:'Fecha',w:12},{k:'hor',t:'Horario',w:14},{k:'h',t:'Horas',w:8,sum:1},{k:'n',t:'Nocturnas',w:10,sum:1},{k:'h35',t:'Al 35%',w:9,sum:1},{k:'h100',t:'Al 100%',w:9,sum:1},{k:'hr',t:'Feriado',w:9,sum:1},{k:'rate',t:'Valor hora',w:12,f:XL.money},{k:'amt',t:'Monto',w:14,f:XL.money,sum:1},{k:'st',t:'Estado',w:11},{k:'why',t:'Motivo',w:40}];
+ const ws=wb.addWorksheet('Horas extras');xlHead(ws,`Horas extras · quincena del ${qLabel(p)}`,`Generado en OPA el ${fd(today())} · Código de Trabajo: 35% hasta 68 h semanales, 100% después y en feriados, 15% nocturno`,cols);
+ l.sort((a,b)=>(a.company||'').localeCompare(b.company||'')||(a.employee||'').localeCompare(b.employee||'')).forEach((o,i)=>ws.getRow(5+i).values=[o.company,o.employee,o.department||'',fd(o.work_date),`${hm(o.start_time)}-${hm(o.end_time)}`,+o.hours,+o.night_hours,+o.h35,+o.h100,+o.hrest,o.hourly_rate==null?null:+o.hourly_rate,+o.amount,OT_EST[o.status]?.[0]||o.status,o.reason]);
+ xlTotal(ws,5+l.length,cols,'Total');const buf=await wb.xlsx.writeBuffer();await xlSave(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`Horas extras ${p}.xlsx`);toast('Excel listo')}catch(e){toast(e.message,1)}}
+
+function otPreview(){const s=$('otstart')?.value,e=$('otend')?.value,box=$('otprev');if(!box||!s||!e||s==e){if(box)box.textContent='';return}const{h,n}=otSplit(s,e);
+ box.textContent=`${h.toFixed(2)} horas${n?`, de ellas ${n.toFixed(2)} nocturnas (+15%)`:''}${$('otrest').checked?'. Feriado o descanso: se pagan al 100%.':'. Hasta 68 horas en la semana se pagan al 35%; más de eso, al 100%.'}`}
+document.addEventListener('input',e=>{if(e.target.closest('#otform'))otPreview();if(e.target.id=='cvemp'||e.target.id=='cvfrom')(async()=>{const id=$('cvemp').value;if(!id){$('cvinfo').textContent='';return}const c=await otApi().card(id);const v=vacDays(c.hire_date,$('cvfrom').value||today());$('cvinfo').textContent=`Ingresó el ${longDate(c.hire_date)}. Le corresponden ${v?v.t:'—'}.`;if(v&&v.d&&!$('cvdays').value)$('cvdays').value=v.d})()});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-ntab],[data-otedit],[data-otcancel],[data-otsubmit],[data-otreview],[data-otp],[data-otxl],[data-otpaid],[data-tsave],[data-ckind],[data-crdone],[data-otclear]');if(!t)return;const A=otApi(),re=()=>renderNomina();
+ try{if(t.dataset.ntab){S.ntab=t.dataset.ntab;return re()}
+ if(t.dataset.otp){S.otp=t.dataset.otp;return re()}
+ if(t.dataset.ckind){S.ckind=t.dataset.ckind;return re()}
+ if(t.dataset.otxl)return otExcel(t.dataset.otxl);
+ if(t.hasAttribute('data-otclear')){$('otform').reset();$('otid').value='';$('otclear').hidden=true;return}
+ if(t.dataset.otedit){const o=(await A.list(null)).find(x=>x.id==t.dataset.otedit);$('otid').value=o.id;$('otemp').value=o.employee_id;$('otdate').value=o.work_date;$('otstart').value=hm(o.start_time);$('otend').value=hm(o.end_time);$('otrest').checked=!!o.rest_day;$('otreason').value=o.reason;$('otclear').hidden=false;otPreview();$('otform').scrollIntoView({behavior:'smooth'});return}
+ if(t.dataset.otcancel){await A.cancel(t.dataset.otcancel);toast('Entrada anulada');return re()}
+ if(t.hasAttribute('data-otsubmit')){const ids=[...document.querySelectorAll('[data-otsel]:checked')].map(x=>x.dataset.otsel);if(!ids.length)return toast('Marque las entradas que va a someter',1);const n=await A.submit(ids);toast(`${n} entradas enviadas a nómina`);return re()}
+ if(t.dataset.otreview){const ids=[...document.querySelectorAll('[data-otsel]:checked')].map(x=>x.dataset.otsel);if(!ids.length)return toast('Marque las entradas',1);const ok=t.dataset.otreview=='1';const n=await A.review(ids,ok,$('otnote').value);toast(ok?`${n} entradas aprobadas para pago`:`${n} entradas devueltas al gerente`);return re()}
+ if(t.dataset.otpaid){const ref=$('otref').value.trim();if(!ref)return toast('Escriba la referencia del pago',1);const n=await A.paid(t.dataset.otpaid,ref);toast(`${n} entradas marcadas como pagadas`);return re()}
+ if(t.dataset.tsave){const id=t.dataset.tsave;await A.setTeam(id,document.querySelector(`[data-tmgr="${id}"]`).value,document.querySelector(`[data-tdept="${id}"]`).value);toast('Guardado');return}
+ if(t.dataset.crdone){const ref=prompt('Referencia del cierre en Odoo (opcional)')||'';await A.reqDone(t.dataset.crdone,ref);toast('Marcado como hecho');return re()}
+ }catch(er){toast(er.message,1)}});
+document.addEventListener('submit',async e=>{const f=e.target;if(!['otform','cvform','cdform','crform'].includes(f.id))return;e.preventDefault();const A=otApi();
+ try{if(f.id=='otform'){await A.save({id:$('otid').value||null,emp:$('otemp').value,date:$('otdate').value,start:$('otstart').value,end:$('otend').value,rest:$('otrest').checked,reason:$('otreason').value});toast('Horas guardadas. Sométalas a nómina cuando termine.');return renderNomina()}
+ if(f.id=='cvform'){const o={from:$('cvfrom').value,to:$('cvto').value,back:$('cvback').value,days:+$('cvdays').value,period:$('cvperiod').value.trim()};if(o.to<o.from||o.back<=o.to)return toast('Revise las fechas: el reintegro va después del último día',1);
+  const c=await A.card($('cvemp').value);openLetter(vacLetter(c,o));await A.logDoc('vacaciones',c.id,o);return renderNomina()}
+ if(f.id=='cdform'){const o={date:$('cddate').value,why:$('cdwhy').value,items:[...document.querySelectorAll('[data-cditem]:checked')].map(x=>x.dataset.cditem),pend:$('cdpend').value.trim(),com:+$('cdcom').value||0};
+  const c=await A.card($('cdemp').value);openLetter(descargoLetter(c,o));await A.logDoc('descargo',c.id,o);return renderNomina()}
+ if(f.id=='crform'){await A.closeReq($('cremp').value,$('crdate').value,$('crwhy').value,$('crnotes').value);toast('Cierre solicitado. Edwin recibe el aviso.');return renderNomina()}
+ }catch(er){toast(er.message,1)}});
+
 async function render(){
  $('side').innerHTML=navFor();
  document.querySelectorAll('#demobar .chip').forEach(c=>c.classList.toggle('on',c.dataset.role==S.role));
@@ -520,6 +709,7 @@ async function render(){
  const m=$('main');
  if(S.view=='inicio')return m.innerHTML=await viewHome();
  if(S.view=='gastos')return renderGastos();
+ if(S.view=='nomina')return renderNomina();
  if(S.view!='prestamos'){const t=MODULES.find(x=>x[0]==S.view)[1];return m.innerHTML=`<div class="card soon"><div class="soonic">${icon(S.view)}</div><h2>${esc(t)}</h2><p>${esc(SOON[S.view])}</p><span class="pill w">En la hoja de ruta</span></div>`}
  const tabs=TABS[S.role];if(!tabs.some(t=>t[0]==S.tab))S.tab=tabs[0][0];
  const counts=await tabCounts();
@@ -1180,7 +1370,7 @@ document.addEventListener('click',async e=>{if(e.target.classList?.contains('mod
  if(t.dataset.gtab){S.gtab=t.dataset.gtab;return renderGastos()}
  if(t.dataset.receipt){const all=[...(S.role=='direccion'?await gapi().pending():[]),...(S.mode=='demo'||S.me?await gapi().myExpenses().catch(()=>[]):[])];const e=all.find(x=>x.id==t.dataset.receipt);const u=e&&await gapi().receipt(e);modal(`<div class="row sb"><h3>Comprobante</h3><button class="btn g s" data-close>Cerrar</button></div>${u?`<img src="${esc(u)}" alt="Comprobante" style="width:100%;border-radius:12px;margin-top:10px">`:'<p class="mute">Sin foto.</p>'}`);return}
  if(t.dataset.tab){S.view='prestamos';S.tab=t.dataset.tab;return render()}
- if(t.dataset.role){S.role=t.dataset.role;S.tab=null;return render()}
+ if(t.dataset.role){S.role=t.dataset.role;S.tab=null;S.ntab=null;return render()}
  if(t.dataset.filter){S.filter=t.dataset.filter;return render()}
  if(t.dataset.stage){S.stage=t.dataset.stage;return render()}
  if(t.dataset.loan)return loanModal(t.dataset.loan);
@@ -1280,6 +1470,7 @@ async function startLive(){S.mode='live';const{data:{user}}=await sb.auth.getUse
  S.role=S.roles.includes('direccion')?'direccion':S.roles.includes('gestor_prestamos')?'gestor':S.roles.includes('nomina')?'nomina':'empleado';
  if(S.role=='empleado'&&!S.me){lmsg('Su usuario no está vinculado a un empleado. Contacte a la administración.',1);return}
  await enter()}
+TABS.gerente=TABS.empleado;Object.keys(VIEWS).filter(k=>k.startsWith('empleado:')).forEach(k=>VIEWS['gerente:'+k.slice(9)]=VIEWS[k]);
 (async()=>{try{sb=supabase.createClient(SB_URL,SB_KEY);const{data}=await sb.auth.getSession();if(data.session)await startLive()}catch(e){}})();
 }
 </script>
