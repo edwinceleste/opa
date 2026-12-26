@@ -111,10 +111,18 @@ textarea{min-height:70px}
   <form id="lform">
     <span class="grp">Grupo Aurora Celeste</span>
     <h2>Entrar a OPA</h2>
-    <label>Correo de la empresa<input id="lemail" type="email" autocomplete="email" required placeholder="nombre@aurora.com.do"></label>
-    <label>Contraseña<input id="lpass" type="password" autocomplete="current-password"></label>
+    <div class="row" id="lmodes" style="gap:8px"><button type="button" class="chip on" data-lmode="mail">Correo y clave</button><button type="button" class="chip" data-lmode="pin">Flota y PIN</button></div>
+    <div id="lpemail" style="display:contents">
+    <label>Correo<input id="lemail" type="email" autocomplete="email" required placeholder="nombre@aurora.com.do"></label>
+    <label>Clave<input id="lpass" type="password" autocomplete="current-password"></label>
+    </div>
+    <div id="lppin" style="display:contents" hidden>
+    <label>Flota (su celular de la empresa)<input id="lflota" type="tel" inputmode="numeric" autocomplete="username" placeholder="809-555-0101"></label>
+    <label>PIN<input id="lpin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="4 a 6 dígitos"></label>
+    </div>
     <button class="btn" type="submit">Entrar</button>
-    <button class="btn g" type="button" id="lmagic">Recibir enlace de acceso por correo</button>
+    <button class="btn g" type="button" id="lmagic">¿Olvidó su clave? Recibir enlace por correo</button>
+    <p class="mute" id="lpinhelp" hidden style="margin:0">¿Olvidó su PIN? Pida a nómina que le asigne uno temporal.</p>
     <div id="lmsg"></div>
     <div class="or">o</div>
     <button class="btn g" type="button" id="ldemo">Ver demostración por perfiles</button>
@@ -301,9 +309,9 @@ const firstDue=()=>{const d=new Date();return iso(new Date(d.getFullYear(),d.get
 
 // ---------- Estado ----------
 const S={mode:null,role:null,view:'inicio',tab:null,me:null,roles:[],settings:null,detail:null,notes:[]};
-const MODULES=[['inicio','Inicio',1],['prestamos','Credit Link',1],['gastos','Gastos y cajas chicas',1],['vacaciones','Vacaciones y permisos'],['volantes','Volantes de nómina'],['nomina','Nómina y horas extras',1],['alimentacion','Alimentación'],['combustible','Combustible'],['activos','Equipos y activos']];
+const MODULES=[['inicio','Inicio',1],['prestamos','Credit Link',1],['gastos','Gastos y cajas chicas',1],['vacaciones','Vacaciones y permisos'],['volantes','Volantes de nómina',1],['nomina','Nómina y horas extras',1],['alimentacion','Alimentación'],['combustible','Combustible'],['activos','Equipos y activos'],['admin','Administración',1]];
 const SOON={cajas_chicas:'Cada caja con monto fijo y custodio. Gastos con foto del comprobante, validación de NCF y e-CF, arqueo antes de cada reposición y aprobación electrónica.',vacaciones:'Días disponibles según Odoo, solicitud desde el teléfono, aprobación del supervisor y registro automático en Odoo.',volantes:'Nómina sube su archivo cada quincena; cada empleado recibe aquí su volante y un aviso.',nomina:'Sesión de nómina para Dirección: horas extras calculadas, incidencias y enlace gradual con contabilidad.',alimentacion:'Aporte mensual, consumo y saldo del subsidio de almuerzo, conectado a la plataforma de pedidos.',combustible:'Solicitud de combustible y subida del comprobante con una foto.',activos:'Equipos y activos fijos asignados a cada persona, con su acta de entrega.',gastos:'Subida de gastos escaneando el comprobante con la cámara del teléfono.'};
-const ICO={inicio:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',prestamos:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',cajas_chicas:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>',vacaciones:'<path d="M12 3v18M5 9c0-3.3 3.1-6 7-6s7 2.7 7 6z"/><path d="M8 21h8"/>',volantes:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',nomina:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',alimentacion:'<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M17 3c-2 2-2 6 0 8v10"/>',combustible:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3M7 8h4"/>',activos:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',gastos:'<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/>'};
+const ICO={admin:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c1.9.8 3 2.9 3 6"/>',inicio:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',prestamos:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',cajas_chicas:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>',vacaciones:'<path d="M12 3v18M5 9c0-3.3 3.1-6 7-6s7 2.7 7 6z"/><path d="M8 21h8"/>',volantes:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',nomina:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',alimentacion:'<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M17 3c-2 2-2 6 0 8v10"/>',combustible:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3M7 8h4"/>',activos:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',gastos:'<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg>`;
 const ring=(pct,label)=>{const r=52,c=2*Math.PI*r,v=Math.max(0,Math.min(1,pct));return `<svg class="ring" viewBox="0 0 128 128" role="img" aria-label="${Math.round(v*100)}% pagado"><circle cx="64" cy="64" r="${r}" fill="none" stroke="#ffffff33" stroke-width="14"/><circle cx="64" cy="64" r="${r}" fill="none" stroke="#F47230" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(c*v).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 64 64)"/><text x="64" y="62" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="700" font-size="24">${Math.round(v*100)}%</text><text x="64" y="82" text-anchor="middle" fill="#d7eefa" font-family="Archivo" font-size="12">${label}</text></svg>`};
 const ROLE_LABEL={empleado:'Empleado',gestor:'Gestora de préstamos',direccion:'Dirección',nomina:'Nómina',gerente:'Gerente'};
@@ -505,8 +513,8 @@ const TYPE={nuevo:'Nuevo',renovacion:'Renovación',refinanciamiento:'Refinanciam
 const isBullet=(m,t)=>+m>0&&+m==+t-1;
 const regInst=l=>isBullet(l.redito_months,l.term_months)?r2(l.principal*(l.redito_rate_monthly??l.rate_monthly)/100):calcPay(l.principal,l.rate_monthly,l.term_months-(+l.redito_months||0));
 
-function navFor(){const items=MODULES.map(([k,t,act])=>`<button data-v="${k}" class="${S.view==k?'on':''} ${act?'':'off'}">${icon(k)}<span>${t}</span>${act?'':'<em>Próximo</em>'}</button>`);
- return `<h4>Módulos</h4>${items.slice(0,3).join('')}<h4>En la hoja de ruta</h4>${items.slice(3).join('')}`}
+function navFor(){const V=MODULES.filter(([k])=>k!='admin'||canAdmin()),A=V.filter(m=>m[2]),O=V.filter(m=>!m[2]);const items=[...A,...O].map(([k,t,act])=>`<button data-v="${k}" class="${S.view==k?'on':''} ${act?'':'off'}">${icon(k)}<span>${t}</span>${act?'':'<em>Próximo</em>'}</button>`);
+ return `<h4>Módulos</h4>${items.slice(0,A.length).join('')}<h4>En la hoja de ruta</h4>${items.slice(A.length).join('')}`}
 const TABS={empleado:[['mi','Mi préstamo'],['solicitar','Solicitar'],['historial','Historial']],
  gestor:[['etapas','Etapas'],['presupuesto','Calculadora'],['bandeja','Bandeja'],['decidir','Por aprobar'],['desembolsos','Desembolsos'],['cartera','Cartera'],['cobro','Cobro a nómina'],['reportes','Reportes'],['importar','Cargar préstamos']],
  direccion:[['panel','Panel'],['etapas','Etapas'],['decidir','Por decidir'],['ofertas','Ofertas'],['presupuesto','Calculadora'],['desembolsos','Desembolsos'],['credito','Crédito por empleado'],['cartera','Cartera'],['cobro','Cobros'],['reportes','Reportes'],['parametros','Parámetros']],
@@ -540,7 +548,7 @@ function otDemoRecalc(list,empId,salary){const rate=salary?salary/23.83/8:0,wk=d
 function otApi(){
  if(S.mode!='demo'){const R=async(f,a)=>chk(await sb.rpc(f,a));return{
   team:()=>R('ot_team'),list:p=>R('ot_list',{p_period:p}),
-  save:o=>R('ot_save',{p_id:o.id||null,p_employee:o.emp,p_date:o.date,p_start:o.start,p_end:o.end,p_rest:!!o.rest,p_reason:o.reason}),
+  save:o=>R('ot_save',{p_id:o.id||null,p_employee:o.emp,p_date:o.date,p_start:o.start,p_end:o.end,p_rest:!!o.rest,p_reason:o.reason,p_exception:o.exc||null}),
   cancel:id=>R('ot_cancel',{p_id:id}),submit:ids=>R('ot_submit',{p_ids:ids}),review:(ids,ok,n)=>R('ot_review',{p_ids:ids,p_approve:ok,p_note:n||null}),
   paid:(p,ref)=>R('ot_mark_paid',{p_period:p,p_ref:ref}),dir:()=>R('team_directory'),setTeam:(e,m,d)=>R('set_employee_team',{p_emp:e,p_manager:m||null,p_department:d||null}),
   card:e=>R('employee_card',{p_emp:e}),logDoc:(k,e,d)=>R('hr_log_document',{p_kind:k,p_emp:e,p_data:d}),docs:()=>R('hr_documents_list'),
@@ -556,7 +564,7 @@ function otApi(){
  return{
   team:async()=>(isNom()?D.emps:D.emps.filter(e=>teamIds().includes(e.id))).map(e=>({id:e.id,full_name:e.full_name,company:e.company,company_id:coOf(e),department:X.team[e.id]?.dept,job_title:e.job_title})),
   list:async p=>X.list.filter(o=>o.status!='anulada'&&(!p||o.period_start==p)).map(view).sort((a,b)=>(a.employee||'').localeCompare(b.employee||'')||a.work_date.localeCompare(b.work_date)),
-  save:async o=>{if(!o.reason?.trim())throw Error('Indique el motivo');if(o.start==o.end)throw Error('La hora de salida debe ser distinta de la de entrada');if(o.date>today())throw Error('No se cargan horas de días que no han pasado');
+  save:async o=>{if(!o.reason?.trim())throw Error('Indique el motivo');if(o.start==o.end)throw Error('La hora de salida debe ser distinta de la de entrada');if(o.date>today())throw Error('No se cargan horas de días que no han pasado');otDemoGuard(o,E(o.emp).full_name);
    let x=o.id&&X.list.find(y=>y.id==o.id);if(x){if(!['borrador','devuelta'].includes(x.status))throw Error('Solo se editan entradas en borrador o devueltas');Object.assign(x,{employee_id:o.emp,work_date:o.date,start_time:o.start,end_time:o.end,rest_day:!!o.rest,reason:o.reason,period_start:qPeriod(o.date),status:'borrador'})}
    else{x={id:'ot'+(++X.seq),code:X.seq,employee_id:o.emp,work_date:o.date,start_time:o.start,end_time:o.end,rest_day:!!o.rest,reason:o.reason,status:'borrador',created_by:'gerente',period_start:qPeriod(o.date)};X.list.push(x)}
    otDemoRecalc(X.list,o.emp,E(o.emp).salary);return x.id},
@@ -574,7 +582,7 @@ function otApi(){
   reqs:async()=>X.reqs,reqDone:async(id,ref)=>{const q=X.reqs.find(x=>x.id==id);q.status='hecho';q.done_ref=ref}}}
 
 function nTabs(){const t=[];if(isNom())t.push(['revisar','Por revisar'],['quincena','Quincena']);if(isNom()||isMgr())t.push(['cargar','Cargar horas']);if(isMgr()&&!isNom())t.push(['mias','Mis envíos']);
- if(isNom()||canTeam())t.push(['equipos','Equipos']);if(isNom())t.push(['cartas','Cartas'],['cierres','Cierres de contrato']);if(!t.length)t.push(['propias','Mis horas extras']);return t}
+ if(isNom()||isMgr())t.push(['tendencias','Tendencias']);if(isNom()||canTeam())t.push(['equipos','Equipos']);if(isNom())t.push(['cartas','Cartas'],['cierres','Cierres de contrato']);if(!t.length)t.push(['propias','Mis horas extras']);return t}
 async function renderNomina(){const m=$('main'),tabs=nTabs();if(!tabs.some(t=>t[0]==S.ntab))S.ntab=tabs[0][0];let cnt={};
  if(isNom()){try{const l=await otApi().list(null);cnt.revisar=l.filter(o=>o.status=='sometida').length}catch(e){}}
  const sub=isNom()?'Horas extras que cargan los gerentes, calculadas según el Código de Trabajo. Revise, apruebe y páguelas en la quincena.':isMgr()?'Cargue las horas extras de su equipo. OPA las calcula y nómina las revisa para pagarlas en la quincena.':'Sus horas extras cargadas por su gerente y su estado de pago.';
@@ -594,7 +602,7 @@ NV.cargar=async()=>{const A=otApi(),team=await A.team(),p=qPeriod(),l=(await A.l
  <label>Empleado<select id="otemp" required><option value="">Elija…</option>${team.map(t=>`<option value="${t.id}">${esc(t.full_name)}${t.department?' · '+esc(t.department):''}</option>`).join('')}</select></label>
  <label>Fecha<input type="date" id="otdate" value="${today()}" max="${today()}" required></label><label>Entrada<input type="time" id="otstart" value="17:00" required></label><label>Salida<input type="time" id="otend" value="20:00" required></label>
  <label class="ck" style="align-self:end"><input type="checkbox" id="otrest"> Feriado o día de descanso</label></div>
- <label>Motivo<input id="otreason" required placeholder="Qué se hizo y por qué hizo falta quedarse"></label><div class="mute" id="otprev" style="margin:6px 0"></div>
+ <label>Motivo<input id="otreason" required placeholder="Qué se hizo y por qué hizo falta quedarse"></label>${isNom()?'<label>Motivo de la excepción (solo si pasa los topes)<input id="otexc" placeholder="Solo nómina puede pasar los topes"></label>':''}<div id="otcap" style="margin:8px 0 2px"></div><div class="mute" id="otprev" style="margin:6px 0"></div>
  <div class="row"><button class="btn">Guardar</button><button class="btn g" type="button" data-otclear hidden id="otclear">Cancelar edición</button></div></form>
  <p class="mute" style="margin:8px 0 0">Ponga solo las horas después de su jornada normal. Si cruza la medianoche, OPA lo entiende. Las horas de 9:00 p. m. a 7:00 a. m. llevan 15% más.</p>`:'<p class="mute">No tiene empleados asignados. Pida a Dirección que le asigne su equipo en Equipos.</p>'}</div>
  <div class="card" style="margin-top:14px"><div class="row sb"><h3>Quincena del ${qLabel(p)}</h3>${open.length?`<button class="btn" data-otsubmit>Someter a nómina (${open.length})</button>`:''}</div>${otRows(l,{sel:open.length>0,money:isNom(),edit:true})}</div>`};
@@ -683,7 +691,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-ntab
  if(t.dataset.ckind){S.ckind=t.dataset.ckind;return re()}
  if(t.dataset.otxl)return otExcel(t.dataset.otxl);
  if(t.hasAttribute('data-otclear')){$('otform').reset();$('otid').value='';$('otclear').hidden=true;return}
- if(t.dataset.otedit){const o=(await A.list(null)).find(x=>x.id==t.dataset.otedit);$('otid').value=o.id;$('otemp').value=o.employee_id;$('otdate').value=o.work_date;$('otstart').value=hm(o.start_time);$('otend').value=hm(o.end_time);$('otrest').checked=!!o.rest_day;$('otreason').value=o.reason;$('otclear').hidden=false;otPreview();$('otform').scrollIntoView({behavior:'smooth'});return}
+ if(t.dataset.otedit){const o=(await A.list(null)).find(x=>x.id==t.dataset.otedit);$('otid').value=o.id;$('otemp').value=o.employee_id;$('otdate').value=o.work_date;$('otstart').value=hm(o.start_time);$('otend').value=hm(o.end_time);$('otrest').checked=!!o.rest_day;$('otreason').value=o.reason;$('otclear').hidden=false;otPreview();otCapShow();$('otform').scrollIntoView({behavior:'smooth'});return}
  if(t.dataset.otcancel){await A.cancel(t.dataset.otcancel);toast('Entrada anulada');return re()}
  if(t.hasAttribute('data-otsubmit')){const ids=[...document.querySelectorAll('[data-otsel]:checked')].map(x=>x.dataset.otsel);if(!ids.length)return toast('Marque las entradas que va a someter',1);const n=await A.submit(ids);toast(`${n} entradas enviadas a nómina`);return re()}
  if(t.dataset.otreview){const ids=[...document.querySelectorAll('[data-otsel]:checked')].map(x=>x.dataset.otsel);if(!ids.length)return toast('Marque las entradas',1);const ok=t.dataset.otreview=='1';const n=await A.review(ids,ok,$('otnote').value);toast(ok?`${n} entradas aprobadas para pago`:`${n} entradas devueltas al gerente`);return re()}
@@ -692,7 +700,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-ntab
  if(t.dataset.crdone){const ref=prompt('Referencia del cierre en Odoo (opcional)')||'';await A.reqDone(t.dataset.crdone,ref);toast('Marcado como hecho');return re()}
  }catch(er){toast(er.message,1)}});
 document.addEventListener('submit',async e=>{const f=e.target;if(!['otform','cvform','cdform','crform'].includes(f.id))return;e.preventDefault();const A=otApi();
- try{if(f.id=='otform'){await A.save({id:$('otid').value||null,emp:$('otemp').value,date:$('otdate').value,start:$('otstart').value,end:$('otend').value,rest:$('otrest').checked,reason:$('otreason').value});toast('Horas guardadas. Sométalas a nómina cuando termine.');return renderNomina()}
+ try{if(f.id=='otform'){await A.save({id:$('otid').value||null,emp:$('otemp').value,date:$('otdate').value,start:$('otstart').value,end:$('otend').value,rest:$('otrest').checked,reason:$('otreason').value,exc:$('otexc')?.value});toast('Horas guardadas. Sométalas a nómina cuando termine.');return renderNomina()}
  if(f.id=='cvform'){const o={from:$('cvfrom').value,to:$('cvto').value,back:$('cvback').value,days:+$('cvdays').value,period:$('cvperiod').value.trim()};if(o.to<o.from||o.back<=o.to)return toast('Revise las fechas: el reintegro va después del último día',1);
   const c=await A.card($('cvemp').value);openLetter(vacLetter(c,o));await A.logDoc('vacaciones',c.id,o);return renderNomina()}
  if(f.id=='cdform'){const o={date:$('cddate').value,why:$('cdwhy').value,items:[...document.querySelectorAll('[data-cditem]:checked')].map(x=>x.dataset.cditem),pend:$('cdpend').value.trim(),com:+$('cdcom').value||0};
@@ -700,16 +708,145 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!['otform','cvf
  if(f.id=='crform'){await A.closeReq($('cremp').value,$('crdate').value,$('crwhy').value,$('crnotes').value);toast('Cierre solicitado. Edwin recibe el aviso.');return renderNomina()}
  }catch(er){toast(er.message,1)}});
 
+// ---------- Topes, tendencias, volantes, acceso y administración ----------
+const canAdmin=()=>S.role=='direccion'||(S.mode!='demo'&&(S.roles||[]).includes('rrhh'));
+function otDemoCap(emp,date,exclude){const X=D.ot||{list:[]},d=pd(date),dw=(d.getDay()+6)%7,w0=new Date(d);w0.setDate(d.getDate()-dw);const ws=iso(w0),we=new Date(w0);we.setDate(w0.getDate()+7);const wend=iso(we);
+ const q=Math.floor(d.getMonth()/3),live=X.list.filter(o=>o.employee_id==emp&&!['anulada','devuelta'].includes(o.status)&&o.id!=exclude);
+ const wk=live.filter(o=>!o.rest_day&&o.work_date>=ws&&o.work_date<wend).reduce((a,o)=>a+ +o.hours,0),qt=live.filter(o=>{const x=pd(o.work_date);return x.getFullYear()==d.getFullYear()&&Math.floor(x.getMonth()/3)==q}).reduce((a,o)=>a+ +o.hours,0);
+ return{week_used:r2(wk),week_left:r2(Math.max(0,24-wk)),quarter_used:r2(qt),quarter_left:r2(Math.max(0,80-qt)),week_start:ws}}
+function otDemoGuard(o,nm){const nom=isNom(),{h}=otSplit(o.start,o.end),cap=otDemoCap(o.emp,o.date,o.id);
+ if(o.date<iso(new Date(Date.now()-31*864e5))&&!nom)throw Error('No se cargan horas de hace más de un mes. Pida a nómina que lo revise.');
+ if(h>8&&!nom)throw Error('No se cargan más de 8 horas extras en un mismo día.');
+ if(!o.rest&&h>cap.week_left){if(!nom)throw Error(`${nm} ya tiene ${cap.week_used} horas extras esta semana. Solo le quedan ${cap.week_left} horas antes de pasar de 68 horas, donde la hora se paga doble. No se puede cargar más esta semana.`);if(!o.exc?.trim())throw Error('Esto pasa de 68 horas en la semana y se paga al 100%. Escriba el motivo de la excepción.')}
+ if(h>cap.quarter_left){if(!nom)throw Error(`${nm} llega al tope legal de 80 horas extras en el trimestre (lleva ${cap.quarter_used}). No se puede cargar más.`);if(!o.exc?.trim())throw Error('Esto pasa del tope de 80 horas extras del trimestre. Escriba el motivo de la excepción.')}}
+async function otCapShow(){const box=$('otcap');if(!box)return;const emp=$('otemp').value,date=$('otdate').value;if(!emp||!date){box.innerHTML='';return}
+ try{const c=S.mode=='demo'?otDemoCap(emp,date,$('otid').value||null):await chk(await sb.rpc('ot_capacity_for',{p_emp:emp,p_date:date}));const left=+c.week_left,cls=left<=0?'b':left<=4?'w':'ok';
+  box.innerHTML=`<span class="pill ${cls}">${left<=0?'Sin horas disponibles esta semana':`Le quedan ${left} h esta semana`}</span> <span class="mute">Lleva ${c.week_used} h esta semana (tope 24 h, hasta 68 en total) · ${c.quarter_used} de 80 h en el trimestre</span>`}catch(e){box.textContent=''}}
+document.addEventListener('change',e=>{if(e.target.id=='otemp'||e.target.id=='otdate')otCapShow()});
+
+// ----- Tendencias -----
+function otDemoTrends(mgrOnly){const X=D.ot||{list:[]},w=8,now=pd(today()),dw=(now.getDay()+6)%7,w0=new Date(now);w0.setDate(now.getDate()-dw-(w-1)*7);
+ const wk=d=>{const x=pd(d),k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return iso(x)};const L=X.list.filter(o=>!['anulada','devuelta'].includes(o.status)&&o.work_date>=iso(w0));
+ const weeks=[...Array(w)].map((_,i)=>{const d=new Date(w0);d.setDate(w0.getDate()+i*7);const k=iso(d),r=L.filter(o=>wk(o.work_date)==k);return{wk:k,h:r2(r.reduce((a,o)=>a+ +o.hours,0)),a:r2(r.reduce((a,o)=>a+ +o.amount,0)),n:new Set(r.map(o=>o.employee_id)).size}});
+ const by={};L.forEach(o=>{const e=D.emps.find(x=>x.id==o.employee_id)||{},k=o.employee_id;by[k]=by[k]||{employee_id:k,full_name:e.full_name,mgr:'Gerente de ejemplo',co:e.company,h:0,a:0,wks:new Set(),entries:0,sal:e.salary};by[k].h+=+o.hours;by[k].a+=+o.amount;by[k].wks.add(wk(o.work_date));by[k].entries++});
+ const emps=Object.values(by).map(x=>({...x,h:r2(x.h),a:r2(x.a),wks:x.wks.size})).sort((a,b)=>b.h-a.h);const th=L.reduce((a,o)=>a+ +o.hours,0),ta=L.reduce((a,o)=>a+ +o.amount,0);
+ const avgSal=emps.length?emps.reduce((a,x)=>a+(x.sal||0),0)/emps.length:0,fte=r2(th/44/w);
+ const team=[{mgr:'Gerente de ejemplo',dept:'Precintos',co:'Aurora',h:r2(th),a:r2(ta),people:emps.length,fte,hire_month:r2(avgSal*1.25),ot_month:r2(ta/w*52/12)}];
+ const alerts=[];if(fte>=0.75)alerts.push({kind:'contratar',sev:2,who:'Gerente de ejemplo · Precintos',msg:`Las horas extras equivalen a ${fte} personas a tiempo completo.`});
+ emps.filter(x=>x.wks>=3).forEach(x=>alerts.push({kind:'cronico',sev:1,who:x.full_name+' · Gerente de ejemplo',msg:`Tuvo horas extras en ${x.wks} de las últimas ${w} semanas (${x.h} h).`}));
+ const r={weeks:w,since:iso(w0),total_hours:r2(th),total_amount:r2(ta),byweek:weeks,byteam:team,byemp:emps,alerts,settings:{hire_fte:0.75,employer_load:0.25,weeks:8}};
+ if(mgrOnly){delete r.total_amount;delete r.settings;r.byweek.forEach(x=>delete x.a);r.byteam.forEach(x=>{delete x.a;delete x.hire_month;delete x.ot_month});r.byemp.forEach(x=>delete x.a);r.alerts=r.alerts.filter(a=>a.kind!='contratar')}return r}
+NV.tendencias=async()=>{const t=S.mode=='demo'?otDemoTrends(!isNom()):await chk(await sb.rpc('ot_trends',{p_weeks:null}));const money=t.total_amount!=null;
+ const mx=Math.max(1,...t.byweek.map(x=>+x.h)),SEV=['m','w','b'],KIND={contratar:'Conviene contratar',cronico:'Horas extras constantes',tope:'Siempre cerca del tope',redondo:'Verificar entradas',descanso:'Días de descanso'};
+ return `<div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:12px"><div class="card" style="flex:1;min-width:140px"><span class="mute">Horas extras, ${t.weeks} semanas</span><h2 style="margin:4px 0 0">${(+t.total_hours).toFixed(1)} h</h2></div>
+ ${money?`<div class="card" style="flex:1;min-width:140px"><span class="mute">Costo en el período</span><h2 style="margin:4px 0 0">${RD0(t.total_amount)}</h2></div>`:''}
+ <div class="card" style="flex:1;min-width:140px"><span class="mute">Personas con horas extras</span><h2 style="margin:4px 0 0">${t.byemp.length}</h2></div></div>
+ <div class="card"><h3>Alertas</h3>${t.alerts.length?t.alerts.map(a=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><span class="pill ${SEV[a.sev]||'m'}">${esc(KIND[a.kind]||a.kind)}</span> <b>${esc(a.who)}</b><br><span>${esc(a.msg)}</span></div>`).join(''):'<p class="mute">Sin alertas en este período.</p>'}</div>
+ <div class="card" style="margin-top:14px"><h3>Horas por semana</h3><div style="display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:8px">${t.byweek.map(x=>`<div title="${fd(x.wk)}: ${x.h} h" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><span style="font-size:11px;color:var(--mut)">${+x.h?Math.round(x.h):''}</span><i style="display:block;width:100%;max-width:34px;border-radius:4px 4px 0 0;background:var(--blue);height:${Math.max(2,x.h/mx*110)}px"></i><span style="font-size:11px;color:var(--mut)">${fd(x.wk).slice(0,6)}</span></div>`).join('')}</div></div>
+ <div class="card" style="margin-top:14px"><h3>Por equipo</h3><p class="mute">Una persona a tiempo completo son 44 horas por semana.${money?' El costo de contratar es el salario promedio del equipo más cargas.':''}</p><div class="scroll"><table class="stack"><thead><tr><th>Equipo</th><th class="n">Horas</th><th class="n">Personas</th><th class="n">Equivale a</th>${money?'<th class="n">Horas extras al mes</th><th class="n">Contratar al mes</th>':''}</tr></thead><tbody>
+ ${t.byteam.map(x=>`<tr><td><b>${esc(x.mgr)}</b><br><span class="mute">${esc(x.dept)} · ${esc(x.co||'')}</span></td><td class="n">${(+x.h).toFixed(1)}</td><td class="n">${x.people}</td><td class="n">${(+x.fte).toFixed(2)} personas</td>${money?`<td class="n">${RD0(x.ot_month)}</td><td class="n">${x.hire_month?RD0(x.hire_month):'—'}</td>`:''}</tr>`).join('')||'<tr><td colspan="6" class="mute">Sin datos</td></tr>'}</tbody></table></div></div>
+ <div class="card" style="margin-top:14px"><h3>Por empleado</h3><div class="scroll"><table class="stack"><thead><tr><th>Empleado</th><th class="n">Horas</th><th class="n">Semanas con horas extras</th>${money?'<th class="n">Costo</th>':''}</tr></thead><tbody>
+ ${t.byemp.map(x=>`<tr><td><b>${esc(x.full_name)}</b><br><span class="mute">${esc(x.mgr)}</span></td><td class="n">${(+x.h).toFixed(1)}</td><td class="n">${x.wks} de ${t.weeks}</td>${money?`<td class="n">${RD0(x.a)}</td>`:''}</tr>`).join('')||'<tr><td colspan="4" class="mute">Sin datos</td></tr>'}</tbody></table></div></div>
+ ${S.role=='direccion'&&t.settings?`<div class="card" style="margin-top:14px"><h3>Criterios</h3><form id="otsetf"><div class="f3"><label>Sugerir contratar desde (personas)<input type="number" step="0.05" min="0.25" id="ots1" value="${t.settings.hire_fte}"></label><label>Cargas sobre el salario<input type="number" step="0.01" min="0" max="1" id="ots2" value="${t.settings.employer_load}"></label><label>Semanas a analizar<input type="number" min="4" max="26" id="ots3" value="${t.settings.weeks}"></label></div><button class="btn g s" style="margin-top:8px">Guardar criterios</button></form></div>`:''}`};
+document.addEventListener('submit',async e=>{if(e.target.id!='otsetf')return;e.preventDefault();try{if(S.mode!='demo')await chk(await sb.rpc('ot_settings_save',{p_hire_fte:+$('ots1').value,p_load:+$('ots2').value,p_weeks:+$('ots3').value}));toast('Criterios guardados');renderNomina()}catch(er){toast(er.message,1)}});
+
+// ----- Volantes de nómina -----
+function demoSlips(){if(D.slips)return D.slips;const mk=(e,ps,pe)=>{const s=+e.salary/2,afp=r2(s*0.0287),sfs=r2(s*0.0304),he=e.id=='e2'?1268.99:0,cl=e.id=='e1'?2256.51:0;
+  const lines=[{name:'Salario ordinario',category:'ingreso',amount:r2(s)},...(he?[{name:'Horas extras',category:'ingreso',amount:he}]:[]),{name:'AFP (2.87%)',category:'descuento',amount:afp},{name:'SFS (3.04%)',category:'descuento',amount:sfs},...(cl?[{name:'Cuota Credit Link',category:'descuento',amount:cl}]:[])];
+  const g=lines.filter(l=>l.category=='ingreso').reduce((a,l)=>a+l.amount,0),dd=lines.filter(l=>l.category=='descuento').reduce((a,l)=>a+l.amount,0);
+  return{id:e.id+ps,emp:e.id,employee:e.full_name,company:COMPANY_DOC[DEMO_CO[e.company]||1].name,number:'SLIP/'+ps.replace(/-/g,'').slice(2),period_start:ps,period_end:pe,gross:r2(g),deductions:r2(dd),net:r2(g-dd),lines,state:'pagada',paid_at:pe+'T16:00:00'}};
+ D.slips=D.emps.flatMap(e=>[mk(e,'2026-12-01','2026-12-15'),mk(e,'2026-11-16','2026-11-30')]);return D.slips}
+async function slipsList(){if(S.mode=='demo'){const me=demoMe();return demoSlips().filter(s=>isNom()||s.emp==me)}return chk(await sb.rpc('payslips_list',{p_emp:null}))}
+function slipCard(s){const ing=s.lines.filter(l=>l.category=='ingreso'),des=s.lines.filter(l=>l.category=='descuento');
+ const rows=a=>a.map(l=>`<tr><td>${esc(l.name)}</td><td class="n">${RD(l.amount)}</td></tr>`).join('');
+ return `<div id="slipbox"><div class="row sb" style="align-items:flex-start"><div><span class="mute">${esc(s.company||'')}</span><h3 style="margin:2px 0">Volante de pago</h3><span class="mute">Quincena del ${fd(s.period_start)} al ${fd(s.period_end)}${s.number?' · '+esc(s.number):''}</span></div><span class="pill ok">Pagado</span></div>
+ <p style="margin:12px 0 4px"><b>${esc(s.employee)}</b></p>
+ <table><thead><tr><th>Ingresos</th><th class="n">Monto</th></tr></thead><tbody>${rows(ing)}<tr><td><b>Total de ingresos</b></td><td class="n"><b>${RD(s.gross)}</b></td></tr></tbody></table>
+ <table style="margin-top:10px"><thead><tr><th>Descuentos</th><th class="n">Monto</th></tr></thead><tbody>${rows(des)||'<tr><td class="mute">Sin descuentos</td><td></td></tr>'}<tr><td><b>Total de descuentos</b></td><td class="n"><b>${RD(s.deductions)}</b></td></tr></tbody></table>
+ <div class="row sb" style="margin-top:14px;padding:14px;border-radius:12px;background:var(--soft)"><b>Neto pagado</b><b style="font:800 24px Archivo,sans-serif">${RD(s.net)}</b></div>
+ ${s.paid_at?`<p class="mute" style="margin:8px 0 0">Pagado el ${fd(String(s.paid_at).slice(0,10))}.</p>`:''}</div>
+ <div class="row" style="margin-top:12px"><button class="btn g s" data-slipprint>Imprimir o guardar PDF</button><button class="btn s" data-close onclick="document.getElementById('layer').innerHTML=''">Cerrar</button></div>`}
+async function renderVolantes(){const m=$('main');m.innerHTML=`<div class="ph"><div><h1>Volantes de nómina</h1><p>${isNom()?'Volantes pagados de todo el personal.':'El detalle de cada pago que le hace la empresa.'}</p></div></div><div id="vbody"><div class="empty">Cargando…</div></div>`;
+ try{const L=await slipsList();S.slips=L;const by={};L.forEach(s=>{const k=s.period_start+'|'+s.period_end;(by[k]=by[k]||[]).push(s)});
+  $('vbody').innerHTML=L.length?Object.entries(by).map(([k,a])=>{const[ps,pe]=k.split('|');return `<div class="card" style="margin-bottom:14px"><div class="row sb"><h3>Quincena del ${fd(ps)} al ${fd(pe)}</h3>${isNom()?`<span class="mute">${a.length} volantes · ${RD(a.reduce((x,s)=>x+ +s.net,0))}</span>`:''}</div>
+   <table class="stack"><thead><tr>${isNom()?'<th>Empleado</th>':''}<th class="n">Ingresos</th><th class="n">Descuentos</th><th class="n">Neto</th><th></th></tr></thead><tbody>${a.map(s=>`<tr>${isNom()?`<td>${esc(s.employee)}</td>`:''}<td class="n">${RD(s.gross)}</td><td class="n">${RD(s.deductions)}</td><td class="n"><b>${RD(s.net)}</b></td><td><button class="btn g s" data-slip="${s.id}">Ver volante</button></td></tr>`).join('')}</tbody></table></div>`}).join('')
+  :`<div class="card"><p class="mute">Todavía no hay volantes. Cuando nómina marque su pago como pagado, su volante aparece aquí y le llega un aviso.</p></div>`}catch(e){$('vbody').innerHTML=`<div class="msg e">${esc(e.message)}</div>`}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-slip],[data-slipprint]');if(!t)return;
+ if(t.dataset.slip){const s=(S.slips||[]).find(x=>x.id==t.dataset.slip);if(s)modal(slipCard(s));return}
+ if(t.hasAttribute('data-slipprint')){const w=window.open('','_blank');if(!w)return toast('Permita las ventanas emergentes',1);w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Volante de pago</title><style>body{font:14px/1.5 Arial,sans-serif;max-width:640px;margin:30px auto;color:#111}table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid #ddd;text-align:left}.n{text-align:right}.row{display:flex;justify-content:space-between;align-items:center}.pill{font-size:12px;border:1px solid #999;border-radius:9px;padding:1px 8px}.mute{color:#555;font-size:12px}</style></head><body>${$('slipbox').innerHTML}<script>print()<\/script></body></html>`);w.document.close()}});
+
+// ----- Mi acceso: clave y PIN -----
+const isFlotaUser=()=>/@flota\.op\.aurora\.com\.do$/.test(S.email||'');
+async function myAccess(){if(S.mode=='demo')return{flota:'8095550101',has_pin:true,must_change:false,email:'carla@celeste.com.do'};return chk(await sb.rpc('my_access'))}
+async function accessModal(forced){const a=await myAccess().catch(()=>({}));const lock=forced?' lock':'';
+ $('layer').innerHTML=`<div class="modal${lock}"><div class="card"><h3>${forced?'Cree su PIN personal':'Mi acceso'}</h3>
+ ${forced?'<p>Entró con un PIN temporal. Escoja ahora su propio PIN de 4 a 6 dígitos. Solo usted lo conoce.</p>':'<p class="mute">Puede entrar a OPA de dos formas: con su correo y clave, o con su flota y PIN.</p>'}
+ <form id="pinform"><h4 style="margin:12px 0 6px">Flota y PIN</h4>${a.flota?`<p class="mute" style="margin:0 0 6px">Su flota: <b>${esc(a.flota.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3'))}</b></p>`:'<p class="mute" style="margin:0 0 6px">Todavía no tiene flota asignada. Puede crear su PIN igual; podrá usarlo cuando nómina le asigne la flota.</p>'}
+ <div class="f2"><label>Nuevo PIN<input id="pin1" type="password" inputmode="numeric" pattern="\\d{4,6}" maxlength="6" autocomplete="new-password" required></label><label>Repita el PIN<input id="pin2" type="password" inputmode="numeric" pattern="\\d{4,6}" maxlength="6" autocomplete="new-password" required></label></div>
+ <button class="btn" style="margin-top:8px">${a.has_pin&&!forced?'Cambiar PIN':'Guardar PIN'}</button></form>
+ ${forced||isFlotaUser()?'':`<form id="pwform" style="margin-top:18px"><h4 style="margin:0 0 6px">Correo y clave</h4><p class="mute" style="margin:0 0 6px">Correo: <b>${esc(S.mode=='demo'?a.email:S.email)}</b></p>
+ <div class="f2"><label>Nueva clave<input id="pw1" type="password" minlength="8" autocomplete="new-password" required></label><label>Repita la clave<input id="pw2" type="password" minlength="8" autocomplete="new-password" required></label></div>
+ <p class="mute" style="margin:6px 0 0">Mínimo 8 caracteres.</p><button class="btn g" style="margin-top:8px">Guardar clave</button></form>`}
+ ${forced?'':'<div class="row" style="margin-top:14px"><button class="btn g s" type="button" onclick="document.getElementById(\'layer\').innerHTML=\'\'">Cerrar</button></div>'}</div></div>`}
+document.addEventListener('submit',async e=>{const f=e.target;if(!['pinform','pwform'].includes(f.id))return;e.preventDefault();
+ try{if(f.id=='pinform'){const p=$('pin1').value;if(p!=$('pin2').value)throw Error('Los dos PIN no coinciden');if(!/^\d{4,6}$/.test(p))throw Error('El PIN debe tener de 4 a 6 dígitos');if(/^(\d)\1+$/.test(p)||['1234','12345','123456','4321','654321'].includes(p))throw Error('Ese PIN es muy fácil de adivinar. Escoja otro.');
+   if(S.mode!='demo')await chk(await sb.rpc('set_my_pin',{p_new:p}));$('layer').innerHTML='';toast('PIN guardado')}
+  else{const p=$('pw1').value;if(p!=$('pw2').value)throw Error('Las dos claves no coinciden');if(p.length<8)throw Error('La clave debe tener al menos 8 caracteres');if(S.mode!='demo'){const{error}=await sb.auth.updateUser({password:p});if(error)throw error}$('layer').innerHTML='';toast('Clave guardada. Ya puede entrar con su correo y esta clave.')}}catch(er){toast(er.message,1)}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="myaccess"]'))accessModal(false)});window.__opaAccess=accessModal;
+
+// ----- Entrada con flota y PIN -----
+async function pinLogin(){try{const fl=$('lflota').value.replace(/\D/g,''),pin=$('lpin').value;if(fl.length<10)throw Error('Escriba su flota de 10 dígitos');if(!/^\d{4,6}$/.test(pin))throw Error('El PIN tiene de 4 a 6 dígitos');
+ sb=sb||supabase.createClient(SB_URL,SB_KEY);lmsg('Entrando…');const r=await fetch(SB_URL+'/functions/v1/pin-login',{method:'POST',headers:{'content-type':'application/json',apikey:SB_KEY},body:JSON.stringify({flota:fl,pin})});
+ const j=await r.json().catch(()=>({}));if(!r.ok||!j.token_hash)throw Error(j.error||'No se pudo entrar');const{error}=await sb.auth.verifyOtp({token_hash:j.token_hash,type:'magiclink'});if(error)throw error;
+ S.mustPin=!!j.must_change;await startLive()}catch(e){lmsg(e.message,1)}}
+function lmode(m){S.lmode=m;try{localStorage.setItem('opa_lmode',m)}catch(e){}document.querySelectorAll('[data-lmode]').forEach(b=>b.classList.toggle('on',b.dataset.lmode==m));
+ $('lpemail').hidden=m!='mail';$('lppin').hidden=m!='pin';$('lmagic').hidden=m!='mail';$('lpinhelp').hidden=m!='pin';$('lemail').required=m=='mail';$('lmsg').innerHTML=''}
+
+// ----- Administración: usuarios -----
+function demoUsers(){return D.emps.map((e,i)=>({id:e.id,full_name:e.full_name,company:e.company,job_title:e.job_title,email:i%3?null:e.full_name.split(' ')[0].toLowerCase()+'@aurora.com.do',flota:i%2?null:'80955501'+String(i).padStart(2,'0'),has_pin:i%2==0,pin_must_change:i==2,linked:i<4,last_sign_in:i<3?new Date(Date.now()-i*864e5*3).toISOString():null,first_sign_in:i<4?'2026-12-20T12:00:00':null,pin_logins:i==0?4:0,roles:i==0?['empleado']:null,pin_locked:false}))}
+async function renderAdmin(){const m=$('main');m.innerHTML=`<div class="ph"><div><h1>Administración</h1><p>Usuarios de OPA: quién tiene acceso, quién ha entrado y cómo entra cada uno.</p></div></div><div id="abody"><div class="empty">Cargando…</div></div>`;
+ try{const U=S.mode=='demo'?(S.dUsers=S.dUsers||demoUsers()):await chk(await sb.rpc('opa_users'));S.users=U;const f=S.ufilter||'todos';
+  const n=U.length,linked=U.filter(u=>u.linked).length,entered=U.filter(u=>u.last_sign_in).length,w7=U.filter(u=>u.last_sign_in&&Date.now()-new Date(u.last_sign_in)<7*864e5).length,
+   withEmail=U.filter(u=>u.email).length,withPin=U.filter(u=>u.flota&&u.has_pin).length,noWay=U.filter(u=>!u.email&&!(u.flota&&u.has_pin)).length;
+  const tile=(k,v,t,sub)=>`<button class="stgt ${f==k?'on':''}" data-ufilter="${k}"><b>${v}</b><span>${t}</span>${sub?`<span>${sub}</span>`:''}</button>`;
+  const FL={todos:u=>1,activos:u=>u.linked,entraron:u=>u.last_sign_in,semana:u=>u.last_sign_in&&Date.now()-new Date(u.last_sign_in)<7*864e5,nunca:u=>!u.last_sign_in,pin:u=>u.flota&&u.has_pin,sinacceso:u=>!u.email&&!(u.flota&&u.has_pin)};
+  const q=(S.uq||'').toLowerCase(),rows=U.filter(FL[f]||FL.todos).filter(u=>!q||(u.full_name+' '+(u.email||'')+' '+(u.flota||'')).toLowerCase().includes(q));
+  const ago=d=>{if(!d)return'Nunca';const h=(Date.now()-new Date(d))/36e5;return h<1?'Hace menos de 1 hora':h<24?`Hace ${Math.floor(h)} h`:h<48?'Ayer':fd(String(d).slice(0,10))};
+  $('abody').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px">
+   ${tile('todos',n,'Empleados activos')}${tile('activos',linked,'Con acceso activo',`${n?Math.round(linked/n*100):0}%`)}${tile('entraron',entered,'Han entrado alguna vez')}${tile('semana',w7,'Entraron esta semana')}${tile('nunca',n-entered,'Nunca han entrado')}${tile('pin',withPin,'Pueden entrar con PIN')}${tile('sinacceso',noWay,'Sin forma de entrar','sin correo ni PIN')}</div>
+   <div class="card"><div class="row sb" style="gap:10px;flex-wrap:wrap"><h3>Usuarios</h3><input id="uq" placeholder="Buscar por nombre, correo o flota" value="${esc(S.uq||'')}" style="max-width:320px"></div>
+   <p class="mute">${withEmail} con correo propio · ${withPin} con flota y PIN. Asigne la flota y un PIN temporal: el empleado lo cambia al entrar la primera vez.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>Empleado</th><th>Correo</th><th>Flota y PIN</th><th>Acceso</th><th>Última entrada</th><th></th></tr></thead><tbody>
+   ${rows.map(u=>`<tr><td><b>${esc(u.full_name)}</b><br><span class="mute">${esc(u.company||'')}${u.job_title?' · '+esc(u.job_title):''}${(u.roles||[]).length?' · '+esc(u.roles.join(', ')):''}</span></td>
+   <td>${u.email?esc(u.email):'<span class="mute">Sin correo</span>'}</td>
+   <td>${u.flota?esc(u.flota.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3')):'<span class="mute">Sin flota</span>'}<br>${u.pin_locked?'<span class="pill b">Bloqueado</span>':u.has_pin?(u.pin_must_change?'<span class="pill w">PIN temporal</span>':'<span class="pill ok">PIN propio</span>'):'<span class="mute">Sin PIN</span>'}</td>
+   <td>${u.linked?'<span class="pill ok">Activo</span>':'<span class="pill m">Sin activar</span>'}${+u.pin_logins?`<br><span class="mute">${u.pin_logins} entradas con PIN</span>`:''}</td>
+   <td class="nw">${ago(u.last_sign_in)}</td><td><button class="btn g s" data-uacc="${u.id}">Flota y PIN</button></td></tr>`).join('')||'<tr><td colspan="6" class="mute">Nadie en esta vista.</td></tr>'}</tbody></table></div></div>`}catch(e){$('abody').innerHTML=`<div class="msg e">${esc(e.message)}</div>`}}
+document.addEventListener('input',e=>{if(e.target.id=='uq'){S.uq=e.target.value;clearTimeout(S.uqT);S.uqT=setTimeout(async()=>{const p=e.target.selectionStart;await renderAdmin();const i=$('uq');if(i){i.focus();i.setSelectionRange(p,p)}},250)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ufilter],[data-uacc]');if(!t)return;
+ if(t.dataset.ufilter){S.ufilter=t.dataset.ufilter;return renderAdmin()}
+ const u=(S.users||[]).find(x=>x.id==t.dataset.uacc);const tmp=String(Math.floor(1000+Math.random()*9000));
+ modal(`<h3>Flota y PIN · ${esc(u.full_name)}</h3><form id="uaccf" data-emp="${u.id}"><label>Flota (celular asignado)<input id="uafl" type="tel" inputmode="numeric" placeholder="809-555-0101" value="${esc(u.flota||'')}"></label>
+ <label>PIN temporal<input id="uapin" inputmode="numeric" maxlength="6" value="${u.has_pin?'':tmp}" placeholder="${u.has_pin?'Déjelo vacío para no cambiar el PIN':''}"></label>
+ <p class="mute">Entréguele la flota y este PIN. Al entrar por primera vez OPA le pide crear su propio PIN.${u.has_pin?' Escriba un PIN nuevo solo si lo olvidó o está bloqueado.':''}</p>
+ <div class="row"><button class="btn">Guardar</button><button class="btn g" type="button" onclick="document.getElementById('layer').innerHTML=''">Cancelar</button></div></form>`)});
+document.addEventListener('submit',async e=>{if(e.target.id!='uaccf')return;e.preventDefault();const emp=e.target.dataset.emp,fl=$('uafl').value,pin=$('uapin').value.trim();
+ try{const d=fl.replace(/\D/g,'').replace(/^1(\d{10})$/,'$1');if(d&&d.length!=10)throw Error('La flota debe tener 10 dígitos, como 8095551234');if(pin&&!/^\d{4,6}$/.test(pin))throw Error('El PIN debe tener de 4 a 6 dígitos');
+  if(S.mode=='demo'){const u=S.dUsers.find(x=>x.id==emp);u.flota=d||null;if(pin){u.has_pin=true;u.pin_must_change=true}}else await chk(await sb.rpc('set_employee_access',{p_emp:emp,p_flota:fl,p_pin:pin||null}));
+  $('layer').innerHTML='';toast(pin?`Guardado. PIN temporal: ${pin}`:'Guardado');renderAdmin()}catch(er){toast(er.message,1)}});
+
 async function render(){
  $('side').innerHTML=navFor();
  document.querySelectorAll('#demobar .chip').forEach(c=>c.classList.toggle('on',c.dataset.role==S.role));
- $('who').innerHTML=S.mode=='demo'?`${esc(ROLE_LABEL[S.role])}<br><span style="color:#a7b3bd">Demostración</span>`:`${esc(S.me?.full_name||S.email)}<br><span style="color:#a7b3bd">${esc(ROLE_LABEL[S.role])} · <button class="linkbtn" data-act="logout">Salir</button></span>`;
+ $('who').innerHTML=S.mode=='demo'?`${esc(ROLE_LABEL[S.role])}<br><span style="color:#a7b3bd">Demostración</span>`:`${esc(S.me?.full_name||S.email)}<br><span style="color:#a7b3bd">${esc(ROLE_LABEL[S.role])} · <button class="linkbtn" data-act="myaccess">Mi acceso</button> · <button class="linkbtn" data-act="logout">Salir</button></span>`;
  try{S.notes=await api().notes();}catch(e){S.notes=[]}
  const unread=S.notes.filter(n=>!n.read_at).length;$('nbadge').hidden=!unread;$('nbadge').textContent=unread;
  const m=$('main');
  if(S.view=='inicio')return m.innerHTML=await viewHome();
  if(S.view=='gastos')return renderGastos();
  if(S.view=='nomina')return renderNomina();
+ if(S.view=='volantes')return renderVolantes();
+ if(S.view=='admin')return canAdmin()?renderAdmin():(m.innerHTML='<div class="msg e">Sin permiso</div>');
  if(S.view!='prestamos'){const t=MODULES.find(x=>x[0]==S.view)[1];return m.innerHTML=`<div class="card soon"><div class="soonic">${icon(S.view)}</div><h2>${esc(t)}</h2><p>${esc(SOON[S.view])}</p><span class="pill w">En la hoja de ruta</span></div>`}
  const tabs=TABS[S.role];if(!tabs.some(t=>t[0]==S.tab))S.tab=tabs[0][0];
  const counts=await tabCounts();
@@ -1364,7 +1501,7 @@ function ask(title,label,cb,required,val){modal(`<h3>${esc(title)}</h3><label st
 const run=async(fn,ok)=>{try{const r=await fn();if(ok)toast(ok);await render();return r}catch(e){toast(e.message,1)}};
 
 // ---------- Eventos ----------
-document.addEventListener('click',async e=>{if(e.target.classList?.contains('modal')){$('layer').innerHTML='';return}const t=e.target.closest('button,[data-loan],[data-close]');if(!t)return;
+document.addEventListener('click',async e=>{if(e.target.classList?.contains('modal')&&!e.target.classList.contains('lock')){$('layer').innerHTML='';return}const t=e.target.closest('button,[data-loan],[data-close]');if(!t)return;
  if(t.matches('[data-close]')&&(e.target==t||t.tagName=='BUTTON')){$('layer').innerHTML='';return}
  if(t.dataset.v){S.view=t.dataset.v;S.tab=null;return render()}
  if(t.dataset.gtab){S.gtab=t.dataset.gtab;return renderGastos()}
@@ -1426,7 +1563,7 @@ document.addEventListener('click',async e=>{if(e.target.classList?.contains('mod
   if(a=='override'&&!o.note.trim())return toast('Escriba el motivo de la excepción en la nota',1);
   return run(async()=>{const r=await A.decide(id,true,{...o,override:a=='override'});if(r?.status=='bloqueada')throw Error('La solicitud no cumple las reglas. Use “Aprobar con excepción”.')},'Decisión registrada')}
 });
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('layer').innerHTML){$('layer').innerHTML='';return}if(e.key=='Enter'&&e.target.matches?.('[data-loan]'))loanModal(e.target.dataset.loan)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('layer').innerHTML&&!$('layer').querySelector('.lock')){$('layer').innerHTML='';return}if(e.key=='Enter'&&e.target.matches?.('[data-loan]'))loanModal(e.target.dataset.loan)});
 document.addEventListener('input',e=>{if(e.target.id=='sdate'&&$('settlebox')){$('samt').value=0;sqLoad($('settlebox').dataset.id)}const qc=e.target.closest('[data-rv],#quoteform');if(qc)qRefresh(qc);if(e.target.closest('#expform'))expCat();if(e.target.dataset.arq){const v=+e.target.value,x=+e.target.dataset.exp,d=r2(v-x);$('arqr'+e.target.dataset.arq).innerHTML=e.target.value===''?'':Math.abs(d)<0.5?'Cuadra con lo que debería haber.':`<span style="color:var(--bad)">Diferencia de ${RD(d)} contra los ${RD(x)} esperados.</span>`}if(e.target.dataset.offamt)e.target.dataset.touched=1;if(e.target.closest('#offform')||e.target.dataset.off||e.target.dataset.offamt)offRefresh();if(e.target.closest('#reqform'))reqEstimate();const c=e.target.closest('[data-req]');if(c)refreshDecision(c)});
 document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.xcat){try{await gapi().setCat(t.dataset.xcat,t.value);toast('Clasificación cambiada')}catch(er){toast(er.message,1)}}if(t.id=='xfile'&&t.files[0]&&t.files[0].type.startsWith('image/')){const u=URL.createObjectURL(t.files[0]);$('xprev').src=u;$('xprev').style.display='block';S.xprev=u}if(t.closest('#offform')||t.dataset.off)offRefresh();
  if(t.id=='rtype'){$('rrefw')&&($('rrefw').hidden=t.value=='nuevo')}
@@ -1460,16 +1597,17 @@ if(PROD)$('ldemo').hidden=true;
 const ACT=(location.hash.match(/^#activar=([A-Za-z0-9]+)/)||[])[1];
 if(ACT){$('lform').innerHTML=`<span class="grp">Grupo Aurora Celeste</span><h2>Activar su acceso</h2><p class="mute" style="margin:0">Escriba el correo que usa todos los días. Ahí le llegará el enlace para entrar.</p><label>Su correo<input id="aemail" type="email" autocomplete="email" required placeholder="nombre@gmail.com"></label><button class="btn" type="submit">Activar</button><div id="lmsg"></div>`;
  $('lform').onsubmit=async e=>{e.preventDefault();const em=$('aemail').value.trim();try{sb=sb||supabase.createClient(SB_URL,SB_KEY);const{data:nm,error}=await sb.rpc('activate_with_code',{p_code:ACT,p_email:em});if(error)throw error;const r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:location.origin+'/'}});if(r.error)throw r.error;$('lform').innerHTML=`<span class="grp">Grupo Aurora Celeste</span><h2>Listo, ${esc(nm)}</h2><p>Le enviamos un correo a <b>${esc(em)}</b>. Ábralo y toque el enlace para entrar a OPA. Si no lo ve, revise la carpeta de spam.</p>`}catch(er){lmsg(er.message,1)}}}
+if(!ACT){document.querySelectorAll('[data-lmode]').forEach(b=>b.onclick=()=>lmode(b.dataset.lmode));let lm='mail';try{lm=localStorage.getItem('opa_lmode')||'mail'}catch(e){}lmode(lm)}
 if(!ACT)$('ldemo').onclick=()=>{D=demoDB();S.mode='demo';S.role='empleado';enter()};
 function lmsg(t,e){$('lmsg').innerHTML=`<div class="msg ${e?'e':''}">${esc(t)}</div>`}
-async function login(){try{sb=sb||supabase.createClient(SB_URL,SB_KEY);const{error}=await sb.auth.signInWithPassword({email:$('lemail').value,password:$('lpass').value});if(error)throw error;await startLive()}catch(e){lmsg(e.message=='Invalid login credentials'?'Correo o contraseña incorrectos.':e.message,1)}}
+async function login(){if(S.lmode=='pin')return pinLogin();try{sb=sb||supabase.createClient(SB_URL,SB_KEY);const{error}=await sb.auth.signInWithPassword({email:$('lemail').value,password:$('lpass').value});if(error)throw error;await startLive()}catch(e){lmsg(e.message=='Invalid login credentials'?'Correo o contraseña incorrectos.':e.message,1)}}
 if(!ACT)$('lmagic').onclick=async()=>{try{sb=sb||supabase.createClient(SB_URL,SB_KEY);const{error}=await sb.auth.signInWithOtp({email:$('lemail').value,options:{shouldCreateUser:true,emailRedirectTo:location.href.split('#')[0]}});if(error)throw error;lmsg('Le enviamos un enlace de acceso a su correo.')}catch(e){lmsg(e.message,1)}};
 async function startLive(){S.mode='live';const{data:{user}}=await sb.auth.getUser();S.email=user.email;
  S.roles=chk(await sb.from('role_grants').select('role').eq('email',user.email.toLowerCase())).map(r=>r.role);
  S.me=chk(await sb.from('employees').select('*').eq('user_id',user.id).maybeSingle());
  S.role=S.roles.includes('direccion')?'direccion':S.roles.includes('gestor_prestamos')?'gestor':S.roles.includes('nomina')?'nomina':'empleado';
  if(S.role=='empleado'&&!S.me){lmsg('Su usuario no está vinculado a un empleado. Contacte a la administración.',1);return}
- await enter()}
+ await enter();try{if(S.me&&(S.mustPin||(await myAccess())?.must_change))accessModal(true)}catch(e){}}
 TABS.gerente=TABS.empleado;Object.keys(VIEWS).filter(k=>k.startsWith('empleado:')).forEach(k=>VIEWS['gerente:'+k.slice(9)]=VIEWS[k]);
 (async()=>{try{sb=supabase.createClient(SB_URL,SB_KEY);const{data}=await sb.auth.getSession();if(data.session)await startLive()}catch(e){}})();
 }
